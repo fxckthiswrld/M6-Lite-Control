@@ -24,6 +24,11 @@ function fixture(){
    dirty=p[3];const raw=memory.get(25+dirty);
    const indices=p[2]===7?Array.from({length:70},(_,i)=>i):[p[4]*14+p[5]];
    for(const i of indices){raw[i*14]=p[6];p.copy(raw,i*14+2,7,19);}
+   if(p[2]===7){
+    // APPLY_TO_ALL commits internally and reboots the keyboard: no CRC
+    // request is queued and the flash holds the new records immediately.
+    flash.set(25+dirty,Buffer.from(raw));dirty=null;return 21;
+   }
    if(!queue.some(r=>(r[2]^inputMask[1])===0xc9+dirty)){const r=Buffer.alloc(20);r[1]=0xc9+dirty;reply(r);}
   }else if(p[1]===0xf2){
    if(dirty===null||!queue.length)throw Error('Pending CRC request was lost before DRIVER_ED');
@@ -36,7 +41,7 @@ function fixture(){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'he-save-order-'));
  const adapter=new HeAdapter(dir,{saveDelayMs:0,saveSettleMs:0});
  adapter.transaction=fn=>fn(new HeDevice(handle));
- return {adapter,memory,flash,commands,get tag(){return tag;},cleanup:()=>fs.rmSync(dir,{recursive:true,force:true})};
+ return {adapter,memory,flash,commands,handle,get tag(){return tag;},cleanup:()=>fs.rmSync(dir,{recursive:true,force:true})};
 }
 test('single RT change reaches flash before any verification or backup reads',()=>{
  const f=fixture();try{
@@ -52,10 +57,19 @@ test('group batches and all-key writes commit before readback',()=>{
  for(const operation of ['group','all']){
   const f=fixture();try{
    const request={id:'2:1',layer:0,rtOn:true,...Object.fromEntries(fields.map(field=>[field,0.2]))};
-   const result=f.adapter.persistHeChange(d=>operation==='all'?f.adapter.applyToAll(request,d):f.adapter.applyHePatch(0,Array.from({length:6},(_,col)=>({row:0,col,rtOn:1,trigger:100})), 'group',d));
+   const result=operation==='all'
+    ?(f.adapter.reconnectDevice=()=>new HeDevice(f.handle),f.adapter.applyToAll(request))
+    :f.adapter.persistHeChange(d=>f.adapter.applyHePatch(0,Array.from({length:6},(_,col)=>({row:0,col,rtOn:1,trigger:100})), 'group',d));
    assert.equal(result.persistence.acknowledged,true);
    assert.deepEqual(f.flash.get(25),f.memory.get(25));
-   assert.equal(f.commands.filter(p=>p[1]===0xf2).length,operation==='all'?1:2);
+   const allWrites=f.commands.filter(p=>p[1]===0x31&&p[2]===7).length;
+   assert.equal(allWrites,operation==='all'?1:0);
+   assert.equal(f.commands.filter(p=>p[1]===0xf2).length,operation==='all'?0:2);
+   if(operation==='all'){
+    assert.equal(result.verified,true);
+    assert.equal(result.persistence.command,'APPLY_TO_ALL');
+    assert.equal(parseHeProfile(f.flash.get(25)).keys.every(k=>k.rtOn===1),true);
+   }
   }finally{f.cleanup();}
  }
 });

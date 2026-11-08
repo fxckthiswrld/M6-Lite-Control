@@ -15,7 +15,13 @@ class M6UPTransport {
     }
   }
   async saveSelectedKey(key) { return this.persistHeChange(device => this.adapter.writeSelectedKey(key, device)); }
-  async applyToAll(settings) { return this.persistHeChange(device => this.adapter.applyToAll(settings, device)); }
+  async applyToAll(settings) {
+    // APPLY_TO_ALL commits through a keyboard reboot, not the DRIVER_ED/CRC
+    // exchange: wrapping it in persistHeChange would queue a save on a device
+    // that is reinitializing and fail the whole operation (verified on
+    // hardware 2026-11-08).
+    return this.adapter.applyToAll(settings);
+  }
   async calibrate() { return this.adapter.calibrate(); }
   async restart() { return this.adapter.restart(); }
   async programming(config) { return this.adapter.programming(config); }

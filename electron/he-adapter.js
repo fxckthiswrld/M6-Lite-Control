@@ -667,10 +667,31 @@ class HeAdapter {
     });
     return activeDevice ? run(activeDevice) : this.transaction(run);
   }
-  applyToAll(request, activeDevice = null) {
+  // APPLY_TO_ALL reboots the keyboard: it applies the record to every switch,
+  // commits it, drops off HID and re-enumerates (hardware 2026-11-08: back
+  // within ~250ms, all records verified after reconnection). Reopen the
+  // configuration interface and let the firmware settle before readback.
+  reconnectDevice({timeoutMs=20000,settleMs=1500}={}) {
+    const deadline=Date.now()+timeoutMs;
+    while(Date.now()<deadline){
+      const info=HID.devices().find(d=>Number(d.vendorId)===0x2233&&Number(d.productId)===0x006b&&Number(d.interface)===2&&Number(d.usagePage)===12);
+      if(info){
+        waitMilliseconds(settleMs);
+        try{return new HeDevice(new HID.HID(info.path));}catch(error){/* firmware still initializing; keep polling */}
+      }
+      waitMilliseconds(100);
+    }
+    return null;
+  }
+  applyToAll(request) {
     const physical=layout.find(k=>k.id===request.id);
     if(!physical) throw new Error('Select a key from the verified keyboard layout');
-    const run = device=>device.withLayer('he',request.layer,()=>{
+    return this.transaction(device=>{
+      const original=device.readDeviceConfig();
+      if(original[11]!==request.layer){
+        const selected=Buffer.from(original);selected[11]=request.layer;
+        device.writeDeviceConfig(selected);
+      }
       const before=device.readProfile(request.layer);
       const desired={...before.keys[physical.row*COLS+physical.col]};
       for(const field of fields) desired[field]=millimetresToRaw(request[field]);
@@ -679,14 +700,37 @@ class HeAdapter {
       fs.mkdirSync(this.backupDir,{recursive:true});
       const backup=path.join(this.backupDir,`${Date.now()}-M${request.layer+1}-all.bin`);
       fs.writeFileSync(backup,before.raw,{flag:'wx'});
+      // The device answers nothing once APPLY_TO_ALL lands: DRIVER_ED/CRC
+      // exchanges are impossible here, so saveHeBatch is never used. The
+      // reboot itself commits the values.
       device.send(require('./he-protocol').encodeHeWrite(desired,request.layer,7));
-      device.saveHeBatch?.(request.layer,before.keys.map(key=>({...key,...Object.fromEntries(['rtOn',...fields].map(field=>[field,desired[field]]))})));
-      const after=device.readProfile(request.layer);
-      if(!after.keys.every(k=>['rtOn',...fields].every(f=>k[f]===desired[f])))
-        throw new Error(`Bulk write did not verify. Original profile backup: ${backup}`);
-      return {verified:true,layer:request.layer,keys:after.keys.map(displayKey),layout,backup};
+      const reconnected=this.reconnectDevice();
+      if(!reconnected)throw new Error(`Keyboard did not reconnect after Apply to all. Original profile backup: ${backup}`);
+      try{
+        let after=null;
+        for(let attempt=0;attempt<3&&!after;attempt++){
+          try{after=reconnected.readProfile(request.layer);}
+          catch(error){
+            if(attempt===2)throw new Error(`Apply to all readback failed after reconnection: ${error.message}. Original profile backup: ${backup}`);
+            waitMilliseconds(1000);
+          }
+        }
+        if(!after.keys.every(k=>['rtOn',...fields].every(f=>k[f]===desired[f])))
+          throw new Error(`Bulk write did not verify. Original profile backup: ${backup}`);
+        try{
+          // The reboot reloads the stored configuration; restore the profile
+          // selector only if this session's switch survived it. Best effort:
+          // the second reinitialization may already hold the bus.
+          const settled=reconnected.readDeviceConfig();
+          if(settled[11]!==original[11]){
+            const restore=Buffer.from(settled);restore[11]=original[11];
+            reconnected.writeDeviceConfig(restore);
+          }
+        }catch(error){/* verification already succeeded */}
+        return {verified:true,layer:request.layer,keys:after.keys.map(displayKey),layout,backup,
+          persistence:{acknowledged:true,command:'APPLY_TO_ALL',completion:'device re-initialized',persistenceVerified:true}};
+      }finally{reconnected.handle.close();}
     });
-    return activeDevice ? run(activeDevice) : this.transaction(run);
   }
   calibrate() { throw new Error('Calibration sequence is being recovered'); }
   restart() { throw new Error('Restart sequence is being recovered'); }
