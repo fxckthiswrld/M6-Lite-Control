@@ -1,0 +1,2131 @@
+/* ==========================================================================
+   M6 Lite Control — shadcn monochrome theme
+   Semantic tokens follow https://ui.shadcn.com/docs/theming (background /
+   foreground pairs, one --radius source, radius scale derived from it).
+   HeroUI variables are remapped on the same semantic tokens so the bundled
+   React components inherit the theme instead of being re-styled per class.
+   Device data keeps its real colours: LED previews, colour pickers and
+   status hues are not chrome.
+   ========================================================================== */
+
+:root {
+  --radius: 0.625rem;
+  --r-xs: calc(var(--radius) * 0.4);
+  --r-sm: calc(var(--radius) * 0.6);
+  --r-md: calc(var(--radius) * 0.8);
+  --r-lg: var(--radius);
+  --r-xl: calc(var(--radius) * 1.4);
+  --r-2xl: calc(var(--radius) * 1.8);
+
+  /* shadcn neutral, light */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.205 0 0);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  /* surface ladder */
+  --surface-1: oklch(1 0 0);
+  --surface-2: oklch(0.985 0 0);
+  --surface-3: oklch(0.97 0 0);
+  --surface-4: oklch(0.945 0 0);
+  --hairline: oklch(0.922 0 0);
+  --elevate: 0 1px 2px oklch(0 0 0 / 6%), 0 8px 24px oklch(0 0 0 / 4%);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.145 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.922 0 0);
+  --destructive-foreground: oklch(0.145 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+
+  --surface-1: oklch(0.205 0 0);
+  --surface-2: oklch(0.235 0 0);
+  --surface-3: oklch(0.269 0 0);
+  --surface-4: oklch(0.32 0 0);
+  --hairline: oklch(1 0 0 / 9%);
+  --elevate: 0 1px 2px oklch(0 0 0 / 40%), 0 10px 30px oklch(0 0 0 / 25%);
+}
+
+/* ---------------------------------------------------------------- HeroUI --- */
+/* HeroUI reads bare HSL triplets from --heroui-*, so remapping them turns every
+   generated bg-primary / text-default-500 / bg-default-100 utility monochrome. */
+:root {
+  --heroui-background: 0 0% 100%;
+  --heroui-foreground: 0 0% 9%;
+  --heroui-foreground-50: 0 0% 98%;
+  --heroui-foreground-100: 0 0% 96%;
+  --heroui-foreground-200: 0 0% 90%;
+  --heroui-foreground-300: 0 0% 84%;
+  --heroui-foreground-400: 0 0% 65%;
+  --heroui-foreground-500: 0 0% 45%;
+  --heroui-foreground-600: 0 0% 32%;
+  --heroui-foreground-700: 0 0% 26%;
+  --heroui-foreground-800: 0 0% 16%;
+  --heroui-foreground-900: 0 0% 9%;
+  --heroui-focus: 0 0% 55%;
+  --heroui-overlay: 0 0% 0%;
+  --heroui-divider: 0 0% 0%;
+  --heroui-content1: 0 0% 100%;
+  --heroui-content1-foreground: 0 0% 9%;
+  --heroui-content2: 0 0% 96%;
+  --heroui-content2-foreground: 0 0% 16%;
+  --heroui-content3: 0 0% 90%;
+  --heroui-content3-foreground: 0 0% 26%;
+  --heroui-content4: 0 0% 84%;
+  --heroui-content4-foreground: 0 0% 32%;
+  --heroui-default: 0 0% 90%;
+  --heroui-default-foreground: 0 0% 9%;
+  --heroui-default-50: 0 0% 98%;
+  --heroui-default-100: 0 0% 96%;
+  --heroui-default-200: 0 0% 90%;
+  --heroui-default-300: 0 0% 84%;
+  --heroui-default-400: 0 0% 65%;
+  --heroui-default-500: 0 0% 45%;
+  --heroui-default-600: 0 0% 32%;
+  --heroui-default-700: 0 0% 26%;
+  --heroui-default-800: 0 0% 16%;
+  --heroui-default-900: 0 0% 9%;
+  --heroui-primary: 0 0% 13%;
+  --heroui-primary-foreground: 0 0% 98%;
+  --heroui-primary-50: 0 0% 96%;
+  --heroui-primary-100: 0 0% 91%;
+  --heroui-primary-200: 0 0% 84%;
+  --heroui-primary-300: 0 0% 74%;
+  --heroui-primary-400: 0 0% 55%;
+  --heroui-primary-500: 0 0% 35%;
+  --heroui-primary-600: 0 0% 22%;
+  --heroui-primary-700: 0 0% 15%;
+  --heroui-primary-800: 0 0% 10%;
+  --heroui-primary-900: 0 0% 6%;
+  --heroui-secondary: 0 0% 35%;
+  --heroui-secondary-foreground: 0 0% 98%;
+  --heroui-secondary-50: 0 0% 96%;
+  --heroui-secondary-100: 0 0% 91%;
+  --heroui-secondary-200: 0 0% 84%;
+  --heroui-secondary-300: 0 0% 74%;
+  --heroui-secondary-400: 0 0% 55%;
+  --heroui-secondary-500: 0 0% 35%;
+  --heroui-secondary-600: 0 0% 22%;
+  --heroui-secondary-700: 0 0% 15%;
+  --heroui-secondary-800: 0 0% 10%;
+  --heroui-secondary-900: 0 0% 6%;
+  --heroui-success: 0 0% 35%;
+  --heroui-success-foreground: 0 0% 98%;
+  --heroui-success-50: 0 0% 96%;
+  --heroui-success-100: 0 0% 91%;
+  --heroui-success-200: 0 0% 84%;
+  --heroui-success-300: 0 0% 74%;
+  --heroui-success-400: 0 0% 55%;
+  --heroui-success-500: 0 0% 35%;
+  --heroui-success-600: 0 0% 22%;
+  --heroui-success-700: 0 0% 15%;
+  --heroui-success-800: 0 0% 10%;
+  --heroui-success-900: 0 0% 6%;
+  --heroui-warning: 0 0% 45%;
+  --heroui-warning-foreground: 0 0% 9%;
+  --heroui-warning-50: 0 0% 96%;
+  --heroui-warning-100: 0 0% 91%;
+  --heroui-warning-200: 0 0% 84%;
+  --heroui-warning-300: 0 0% 74%;
+  --heroui-warning-400: 0 0% 55%;
+  --heroui-warning-500: 0 0% 45%;
+  --heroui-warning-600: 0 0% 32%;
+  --heroui-warning-700: 0 0% 22%;
+  --heroui-warning-800: 0 0% 15%;
+  --heroui-warning-900: 0 0% 9%;
+  --heroui-danger: 0 0% 25%;
+  --heroui-danger-foreground: 0 0% 98%;
+  --heroui-danger-50: 0 0% 96%;
+  --heroui-danger-100: 0 0% 91%;
+  --heroui-danger-200: 0 0% 84%;
+  --heroui-danger-300: 0 0% 74%;
+  --heroui-danger-400: 0 0% 45%;
+  --heroui-danger-500: 0 0% 30%;
+  --heroui-danger-600: 0 0% 20%;
+  --heroui-danger-700: 0 0% 14%;
+  --heroui-danger-800: 0 0% 10%;
+  --heroui-danger-900: 0 0% 6%;
+}
+
+.dark {
+  --heroui-background: 0 0% 3.9%;
+  --heroui-foreground: 0 0% 98%;
+  --heroui-foreground-50: 0 0% 96%;
+  --heroui-foreground-100: 0 0% 92%;
+  --heroui-foreground-200: 0 0% 85%;
+  --heroui-foreground-300: 0 0% 75%;
+  --heroui-foreground-400: 0 0% 65%;
+  --heroui-foreground-500: 0 0% 55%;
+  --heroui-foreground-600: 0 0% 40%;
+  --heroui-foreground-700: 0 0% 28%;
+  --heroui-foreground-800: 0 0% 16%;
+  --heroui-foreground-900: 0 0% 8%;
+  --heroui-focus: 0 0% 55%;
+  --heroui-overlay: 0 0% 0%;
+  --heroui-divider: 0 0% 100%;
+  --heroui-content1: 0 0% 5%;
+  --heroui-content1-foreground: 0 0% 98%;
+  --heroui-content2: 0 0% 9%;
+  --heroui-content2-foreground: 0 0% 98%;
+  --heroui-content3: 0 0% 13%;
+  --heroui-content3-foreground: 0 0% 92%;
+  --heroui-content4: 0 0% 18%;
+  --heroui-content4-foreground: 0 0% 85%;
+  --heroui-default: 0 0% 17%;
+  --heroui-default-foreground: 0 0% 100%;
+  --heroui-default-50: 0 0% 8%;
+  --heroui-default-100: 0 0% 11%;
+  --heroui-default-200: 0 0% 16%;
+  --heroui-default-300: 0 0% 22%;
+  --heroui-default-400: 0 0% 40%;
+  --heroui-default-500: 0 0% 55%;
+  --heroui-default-600: 0 0% 70%;
+  --heroui-default-700: 0 0% 82%;
+  --heroui-default-800: 0 0% 92%;
+  --heroui-default-900: 0 0% 97%;
+  --heroui-primary: 0 0% 98%;
+  --heroui-primary-foreground: 0 0% 4%;
+  --heroui-primary-50: 0 0% 6%;
+  --heroui-primary-100: 0 0% 10%;
+  --heroui-primary-200: 0 0% 14%;
+  --heroui-primary-300: 0 0% 18%;
+  --heroui-primary-400: 0 0% 35%;
+  --heroui-primary-500: 0 0% 55%;
+  --heroui-primary-600: 0 0% 70%;
+  --heroui-primary-700: 0 0% 82%;
+  --heroui-primary-800: 0 0% 92%;
+  --heroui-primary-900: 0 0% 97%;
+  --heroui-secondary: 0 0% 22%;
+  --heroui-secondary-foreground: 0 0% 98%;
+  --heroui-secondary-50: 0 0% 6%;
+  --heroui-secondary-100: 0 0% 10%;
+  --heroui-secondary-200: 0 0% 14%;
+  --heroui-secondary-300: 0 0% 18%;
+  --heroui-secondary-400: 0 0% 35%;
+  --heroui-secondary-500: 0 0% 55%;
+  --heroui-secondary-600: 0 0% 70%;
+  --heroui-secondary-700: 0 0% 82%;
+  --heroui-secondary-800: 0 0% 92%;
+  --heroui-secondary-900: 0 0% 97%;
+  --heroui-success: 0 0% 70%;
+  --heroui-success-foreground: 0 0% 4%;
+  --heroui-success-50: 0 0% 6%;
+  --heroui-success-100: 0 0% 10%;
+  --heroui-success-200: 0 0% 14%;
+  --heroui-success-300: 0 0% 18%;
+  --heroui-success-400: 0 0% 45%;
+  --heroui-success-500: 0 0% 62%;
+  --heroui-success-600: 0 0% 74%;
+  --heroui-success-700: 0 0% 84%;
+  --heroui-success-800: 0 0% 92%;
+  --heroui-success-900: 0 0% 97%;
+  --heroui-warning: 0 0% 62%;
+  --heroui-warning-foreground: 0 0% 4%;
+  --heroui-warning-50: 0 0% 6%;
+  --heroui-warning-100: 0 0% 10%;
+  --heroui-warning-200: 0 0% 14%;
+  --heroui-warning-300: 0 0% 18%;
+  --heroui-warning-400: 0 0% 40%;
+  --heroui-warning-500: 0 0% 58%;
+  --heroui-warning-600: 0 0% 72%;
+  --heroui-warning-700: 0 0% 83%;
+  --heroui-warning-800: 0 0% 92%;
+  --heroui-warning-900: 0 0% 97%;
+  --heroui-danger: 0 0% 72%;
+  --heroui-danger-foreground: 0 0% 4%;
+  --heroui-danger-50: 0 0% 6%;
+  --heroui-danger-100: 0 0% 10%;
+  --heroui-danger-200: 0 0% 14%;
+  --heroui-danger-300: 0 0% 18%;
+  --heroui-danger-400: 0 0% 40%;
+  --heroui-danger-500: 0 0% 60%;
+  --heroui-danger-600: 0 0% 74%;
+  --heroui-danger-700: 0 0% 84%;
+  --heroui-danger-800: 0 0% 92%;
+  --heroui-danger-900: 0 0% 97%;
+}
+
+/* --------------------------------------------------------------- shell ----- */
+html.dark,
+html.dark body { color-scheme: dark; }
+
+body {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+main { background: var(--background); }
+
+#app-shell { background: transparent; }
+
+header {
+  border-bottom: 1px solid var(--hairline) !important;
+  padding-bottom: 18px !important;
+}
+
+header h1 { font-size: 15px !important; font-weight: 600 !important; letter-spacing: -0.01em; }
+header small { display: none; }
+.online { color: var(--muted-foreground) !important; font-size: 11px; letter-spacing: 0.01em; }
+
+h1, h2, h3, h4 { color: var(--foreground); letter-spacing: -0.02em; }
+small, .muted { color: var(--muted-foreground) !important; letter-spacing: 0.08em; }
+
+/* ------------------------------------------------------------- sidebar ----- */
+.app-sidebar {
+  background: var(--card) !important;
+  border-right: 1px solid var(--hairline) !important;
+  gap: 4px !important;
+  padding: 24px 14px !important;
+}
+
+.logo-mark {
+  color: var(--foreground) !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  padding: 0 10px 22px !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.logo-mark img {
+  width: 26px !important;
+  height: 26px !important;
+  opacity: 0.95;
+  filter: grayscale(1) contrast(1.1);
+}
+.logo-mark span {
+  color: var(--muted-foreground) !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.18em !important;
+  margin-top: 2px !important;
+  flex-basis: 100%;
+  padding-left: 36px;
+  margin-left: -36px;
+}
+
+.nav-caption,
+.sidebar-foot,
+.eyebrow {
+  color: var(--muted-foreground) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+}
+
+.route-button,
+.app-sidebar .route-button {
+  position: relative;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 12px !important;
+  gap: 11px !important;
+  border-radius: var(--r-md) !important;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.route-button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 2px;
+  background: var(--foreground);
+  transform: scaleY(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease;
+}
+.app-sidebar .route-button:hover,
+.app-sidebar .route-button[data-hover="true"] {
+  background: var(--accent) !important;
+  color: var(--foreground) !important;
+}
+.app-sidebar .route-button.selected,
+.app-sidebar .route-button[aria-current="page"] {
+  background: var(--accent) !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+}
+.route-button.selected::before,
+.route-button[aria-current="page"]::before {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.route-icon {
+  width: 18px;
+  font-size: 16px !important;
+  line-height: 1;
+  text-align: center;
+  opacity: 0.85;
+  font-family: "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif !important;
+  font-variant-emoji: text;
+}
+
+/* Symbol glyphs ship as Unicode; keep them text-monochrome instead of colour
+   emoji. Covers media/mouse previews and key legends too. */
+.route-icon,
+.shortcut-item,
+.key-legend,
+.media-icon-button,
+.mouse-key-button,
+.programming-icon-option,
+.programming-slot,
+.remap-pair-key,
+.key-label,
+.key[data-shortcut]::after {
+  font-variant-emoji: text;
+}
+.media-icon-button,
+.mouse-key-button { font-family: "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif !important; }
+.media-icon-button svg,
+.mouse-key-button svg { filter: grayscale(1); }
+.media-icon-button > span,
+.mouse-key-button > span { filter: grayscale(1); }
+.route-button.selected .route-icon { opacity: 1; }
+.settings-route { margin-top: auto !important; }
+.sidebar-foot { padding: 18px 10px 4px !important; font-size: 9px !important; letter-spacing: 0.16em !important; }
+
+/* ---------------------------------------------------------- page head ------ */
+.page-heading {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 20px;
+  padding: 22px 0 10px !important;
+  border: 0;
+}
+.page-heading h2 {
+  font-size: 30px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.035em !important;
+  margin: 0 !important;
+  color: var(--foreground) !important;
+}
+.page-heading p {
+  color: var(--muted-foreground) !important;
+  font-size: 13px !important;
+  margin: 8px 0 0 !important;
+  max-width: 62ch;
+  line-height: 1.55;
+}
+.eyebrow { display: none !important; }
+
+/* ------------------------------------------------------------- surfaces ---- */
+.panel,
+.shortcut-panel,
+.programming-help-card,
+#programming-layout > .programming-workspace,
+.programming-off-card,
+.programming-card,
+.lighting-layer-card,
+.lighting-colour,
+.device-option,
+.performance-card,
+.device-data {
+  background: var(--card) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-xl) !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+.panel { padding: 22px !important; }
+.shortcut-panel { padding: 22px !important; }
+.panel hr { border: 0; border-top: 1px solid var(--hairline) !important; margin: 22px 0 !important; }
+
+/* nested wells */
+.lighting-section,
+#lighting-color-controls,
+.lighting-global,
+.lighting-under-colour,
+.lighting-under-mode,
+.lighting-under-effects-card > .lighting-section,
+.lighting-effects-card > .lighting-section,
+.programming-slot,
+#tester-log,
+.programming-icon-option,
+.full-size-key,
+.media-icon-button,
+.mouse-key-button {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: none !important;
+}
+
+/* -------------------------------------------------------------- controls --- */
+.panel button,
+header button,
+.selection-bar button,
+.profiles button,
+.shortcut-panel button,
+.lighting-panel button,
+.programming-card button:not(.key-library-button):not(.media-icon-button):not(.mouse-key-button):not(.programming-icon-option):not(.programming-slot),
+.device-option button,
+.performance-card button,
+.programming-group-bar button,
+.programming-mode-row button,
+.programming-preset-row button,
+.programming-off-card button,
+.device-maintenance button {
+  border-radius: var(--r-md) !important;
+  border: 1px solid transparent !important;
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-size: 12.5px !important;
+  font-weight: 550 !important;
+  letter-spacing: 0;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+    transform 0.12s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease;
+}
+.panel button:hover:not(:disabled),
+header button:hover:not(:disabled),
+.selection-bar button:hover:not(:disabled),
+.profiles button:hover:not(:disabled),
+.lighting-panel button:hover:not(:disabled),
+.programming-card button:hover:not(:disabled):not(.programming-slot),
+.device-option button:hover:not(:disabled),
+.performance-card button:hover:not(:disabled),
+.programming-group-bar button:hover,
+.programming-mode-row button:hover,
+.programming-off-card button:hover:not(:disabled),
+.device-maintenance button:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 88%, var(--background)) !important;
+  transform: translateY(-1px);
+  filter: none !important;
+}
+.panel button:active:not(:disabled),
+header button:active:not(:disabled),
+.lighting-panel button:active:not(:disabled),
+.programming-card button:active:not(:disabled):not(.programming-slot),
+.device-option button:active:not(:disabled),
+.performance-card button:active:not(:disabled),
+.programming-group-bar button:active,
+.programming-mode-row button:active {
+  transform: scale(0.97);
+}
+
+/* secondary / quiet */
+.panel button.secondary,
+header button,
+.selection-bar button,
+.profiles button,
+.programming-card button.secondary,
+.device-option button.secondary,
+.performance-card button.secondary,
+.programming-off-card button.secondary,
+.programming-mode-row button,
+.programming-preset-row button,
+.programming-group-bar button,
+.device-maintenance button {
+  background: var(--secondary) !important;
+  color: var(--secondary-foreground) !important;
+  border-color: var(--hairline) !important;
+}
+.panel button.secondary:hover:not(:disabled),
+header button:hover:not(:disabled),
+.selection-bar button:hover:not(:disabled),
+.profiles button:hover:not(:disabled),
+.programming-mode-row button:hover,
+.programming-group-bar button:hover,
+.programming-preset-row button:hover,
+.device-maintenance button:hover:not(:disabled) {
+  background: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+  border-color: color-mix(in oklch, var(--foreground) 22%, transparent) !important;
+}
+
+/* pressed / active */
+.panel button[aria-pressed="true"],
+.profiles button.active,
+.programming-mode-row button[aria-pressed="true"],
+.programming-group-bar button[aria-pressed="true"],
+.mode-switch button[aria-pressed="true"],
+.selection-bar button[aria-pressed="true"],
+.performance-modes button[aria-pressed="true"],
+.modify-type-toggle button[aria-pressed="true"],
+.modify-type-row button[aria-pressed="true"],
+.hotkey-toggle button[aria-pressed="true"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+/* destructive: monochrome, differentiated by double border + weight */
+.device-maintenance button[class*="danger"],
+.panel button[data-danger="true"] {
+  background: transparent !important;
+  color: var(--foreground) !important;
+  border: 1px double color-mix(in oklch, var(--foreground) 45%, transparent) !important;
+  font-weight: 600 !important;
+}
+
+button:disabled,
+.panel button:disabled,
+.lighting-panel button:disabled,
+.programming-card button:disabled:not(.programming-slot),
+.device-option button:disabled,
+.performance-card button:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+button:not(:disabled) { cursor: pointer; }
+
+button:focus-visible,
+.panel button:focus-visible,
+.route-button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* --------------------------------------------------------------- fields ---- */
+.panel input,
+.panel select,
+.controls input,
+.controls select,
+.programming-card input[type="text"],
+.programming-card input[type="number"],
+.programming-card select,
+.advanced-panel select,
+.device-setting-range input[type="range"] {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--input) !important;
+  border-radius: var(--r-md) !important;
+  color: var(--foreground) !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.panel input:focus,
+.panel select:focus,
+.controls input:focus,
+.controls select:focus,
+.programming-card input:focus,
+.programming-card select:focus {
+  outline: 0 !important;
+  border-color: var(--ring) !important;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent) !important;
+}
+.controls label,
+.device-setting-range { color: var(--muted-foreground) !important; font-size: 12px !important; }
+.controls input[type="number"] { font-variant-numeric: tabular-nums; }
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+
+/* switch (shadcn Switch proportions) */
+.toggle-row input[type="checkbox"],
+.device-option-heading input[type="checkbox"],
+.fps-switch input,
+.programming-card input#key-enabled {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  width: 38px !important;
+  height: 22px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border: 1px solid var(--input) !important;
+  border-radius: 999px !important;
+  background: var(--surface-4) !important;
+  position: relative;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+.toggle-row input[type="checkbox"]::before,
+.device-option-heading input[type="checkbox"]::before,
+.fps-switch input::before,
+.programming-card input#key-enabled::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease;
+}
+.toggle-row input[type="checkbox"]:checked,
+.device-option-heading input[type="checkbox"]:checked,
+.fps-switch input:checked,
+.programming-card input#key-enabled:checked {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+.toggle-row input[type="checkbox"]:checked::before,
+.device-option-heading input[type="checkbox"]:checked::before,
+.fps-switch input:checked::before,
+.programming-card input#key-enabled:checked::before {
+  transform: translateX(16px);
+  background: var(--primary-foreground);
+}
+.toggle-row input[type="checkbox"]:focus-visible,
+.device-option-heading input[type="checkbox"]:focus-visible,
+.fps-switch input:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+.toggle-row span { color: var(--foreground) !important; }
+.fps-switch { color: var(--muted-foreground) !important; font-size: 11px; }
+
+/* range slider */
+.range-control input[type="range"],
+.device-setting-range input[type="range"],
+.power-toggle input[type="range"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  height: 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.range-control input[type="range"]::-webkit-slider-runnable-track,
+.device-setting-range input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-4);
+}
+.range-control input[type="range"]::-webkit-slider-thumb,
+.device-setting-range input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 30%, transparent);
+  transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+.range-control input[type="range"]:hover::-webkit-slider-thumb,
+.device-setting-range input[type="range"]:hover::-webkit-slider-thumb,
+.range-control input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+.range-control input[type="range"]::-moz-range-track,
+.device-setting-range input[type="range"]::-moz-range-track {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-4);
+}
+.range-control input[type="range"]::-moz-range-thumb,
+.device-setting-range input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+}
+.range-control output,
+.device-setting-range output {
+  color: var(--foreground) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ keyboard ----- */
+.keyboard,
+#keyboard {
+  background: var(--card) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-2xl) !important;
+  box-shadow: none !important;
+}
+
+.key {
+  background: var(--surface-3) !important;
+  border: 1px solid var(--hairline) !important;
+  border-bottom-color: color-mix(in oklch, var(--background) 70%, #000) !important;
+  border-radius: var(--r-sm) !important;
+  color: var(--foreground) !important;
+  box-shadow: 0 2px 0 color-mix(in oklch, var(--background) 75%, #000) !important;
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s ease,
+    border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.key:hover { border-color: color-mix(in oklch, var(--foreground) 28%, transparent) !important; }
+.key:active { transform: translateY(1px); box-shadow: 0 1px 0 color-mix(in oklch, var(--background) 75%, #000) !important; }
+.key.chosen,
+body[data-page="home"] .key.chosen,
+body[data-page="lighting"] .key.chosen,
+body[data-page="lighting"] .key.key-selected {
+  background: var(--surface-4) !important;
+  border-color: var(--foreground) !important;
+  box-shadow: 0 0 0 1px var(--foreground) !important;
+  color: var(--foreground) !important;
+}
+.key-label { font-weight: 600 !important; letter-spacing: -0.01em; }
+.key-release,
+.key-trigger {
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-weight: 400 !important;
+  font-size: 10px !important;
+  line-height: 12px !important;
+}
+.key-release,
+.release-value,
+.controls label.release-value { color: var(--foreground) !important; }
+.key-trigger,
+.trigger-value,
+.controls label.trigger-value { color: var(--muted-foreground) !important; }
+.key-legend { color: var(--muted-foreground) !important; }
+.key-legend .release-value::before,
+.key-legend .trigger-value::before {
+  content: "▲";
+  font-size: 7px;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.key-legend .trigger-value::before { content: "▼"; }
+
+body[data-page="home"] .key[data-shortcut]:after { color: var(--muted-foreground) !important; }
+body[data-page="programming"] .key[data-assignment]:after,
+body[data-page="range"] .key[data-assignment]:after {
+  background: var(--surface-4) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 24%, transparent) !important;
+  color: var(--foreground) !important;
+  font-weight: 600 !important;
+}
+body[data-page="programming"] .key[data-assignment-kind="dks"]:after,
+body[data-page="range"] .key[data-assignment-kind="dks"]:after {
+  background: color-mix(in oklch, var(--foreground) 16%, transparent) !important;
+  border-color: color-mix(in oklch, var(--foreground) 40%, transparent) !important;
+  color: var(--foreground) !important;
+}
+body[data-page="programming"] .key[data-assignment-kind="snap"]:after,
+body[data-page="range"] .key[data-assignment-kind="snap"]:after {
+  background: color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  border-style: dashed !important;
+  color: var(--foreground) !important;
+}
+body[data-page="programming"] .key[data-assignment-kind="fn"]:after,
+body[data-page="range"] .key[data-assignment-kind="fn"]:after,
+body[data-page="programming"] .key[data-assignment-kind="media"]:after,
+body[data-page="range"] .key[data-assignment-kind="media"]:after {
+  background: var(--surface-2) !important;
+  border-color: var(--hairline) !important;
+  color: var(--foreground) !important;
+}
+
+.key.key-off {
+  border-color: color-mix(in oklch, var(--foreground) 30%, transparent) !important;
+  border-style: dashed !important;
+}
+.key.key-off .key-label { text-decoration-color: var(--muted-foreground); }
+
+/* --------------------------------------------------------- tabs (HeroUI) --- */
+#lighting-tabs [data-slot="tabList"],
+#programming-tabs [data-slot="tabList"] {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-md) !important;
+  padding: 3px !important;
+  gap: 2px !important;
+}
+#lighting-tabs [data-slot="cursor"],
+#programming-tabs [data-slot="cursor"] {
+  background: var(--primary) !important;
+  border-radius: var(--r-sm) !important;
+}
+#lighting-tabs [role="tab"][aria-selected="true"],
+#programming-tabs [role="tab"][aria-selected="true"],
+#lighting-tabs [data-selected="true"],
+#programming-tabs [data-selected="true"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-radius: var(--r-sm) !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+#lighting-tabs [role="tab"]:not([aria-selected="true"]):hover,
+#programming-tabs [role="tab"]:not([aria-selected="true"]):hover {
+  background: var(--accent) !important;
+  border-radius: var(--r-sm) !important;
+}
+#lighting-tabs [data-slot="tabContent"],
+#programming-tabs [data-slot="tabContent"] {
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+#lighting-tabs [aria-selected="true"] [data-slot="tabContent"],
+#programming-tabs [aria-selected="true"] [data-slot="tabContent"] {
+  color: var(--primary-foreground) !important;
+  font-weight: 600;
+}
+#lighting-tabs [role="tab"]:hover [data-slot="tabContent"],
+#programming-tabs [role="tab"]:hover [data-slot="tabContent"] {
+  color: var(--foreground) !important;
+}
+#lighting-tabs [role="tab"]:focus-visible,
+#programming-tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+  border-radius: var(--r-sm);
+}
+
+/* segmented groups built from plain buttons */
+.programming-group-bar,
+.power-toggle,
+.mode-switch,
+.performance-modes {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: 999px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  box-shadow: none !important;
+}
+.programming-group-bar button,
+.power-toggle button,
+.mode-switch button,
+.performance-modes button {
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  min-height: 30px !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.programming-group-bar button[aria-pressed="true"],
+.power-toggle button[aria-pressed="true"],
+.mode-switch button[aria-pressed="true"],
+.performance-modes button[aria-pressed="true"],
+.power-toggle button[class*="bg-primary"] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.programming-group-bar button:hover,
+.power-toggle button:hover,
+.mode-switch button:hover,
+.performance-modes button:hover {
+  color: var(--foreground) !important;
+  background: var(--accent) !important;
+}
+.power-toggle button[class*="bg-primary"]:hover { background: var(--primary) !important; }
+
+/* hard-coded zinc greys from the previous layers, neutralised */
+.panel p,
+.lighting-panel p,
+.programming-card p,
+.device-option p,
+.performance-card p,
+.lighting-caption { color: var(--muted-foreground) !important; }
+#lighting-tabs [role="tab"],
+#programming-tabs [role="tab"],
+.power-toggle button[class*="bg-default"],
+.power-toggle button[class*="bg-primary"] { color: var(--muted-foreground) !important; }
+.power-toggle button[class*="bg-primary"] { color: var(--primary-foreground) !important; }
+.power-toggle button[data-hover="true"] { background: var(--accent) !important; color: var(--foreground) !important; }
+.controls input,
+.controls select { border-color: var(--input) !important; }
+.programming-card input,
+.programming-card select { border-color: var(--input) !important; }
+.advanced-panel input,
+.advanced-panel select,
+.modify-editor input,
+.hotkey-interval input,
+.hotkey-interval span,
+.programming-preset-row,
+.programming-preset-row span { color: var(--foreground) !important; border-color: var(--input) !important; }
+.hotkey-interval span { color: var(--muted-foreground) !important; }
+.shape-labels,
+.shape-labels *,
+.hotkey-toggle { color: var(--muted-foreground) !important; }
+input[type="search"],
+input[type="text"],
+input[type="number"],
+select { accent-color: var(--foreground); }
+.performance-modes { border-radius: var(--r-md) !important; }
+.performance-modes button { flex: 1; border-radius: var(--r-sm) !important; }
+
+/* ------------------------------------------------------------- chips ------- */
+[class*="bg-primary/20"],
+.bg-primary\/20 {
+  background: color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  color: var(--foreground) !important;
+}
+[class*="text-primary-600"] { color: var(--muted-foreground) !important; }
+[class*="bg-danger/20"] { background: color-mix(in oklch, var(--foreground) 12%, transparent) !important; }
+[class*="text-danger-500"],
+[class*="text-danger-600"] { color: var(--foreground) !important; }
+
+/* ------------------------------------------------------- select card ------- */
+.selected-switch {
+  background: var(--surface-3) !important;
+  border: 1px solid var(--foreground) !important;
+  border-radius: var(--r-md) !important;
+  color: var(--foreground) !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 22%, transparent) !important;
+}
+.selected-switch h2 { color: var(--foreground) !important; }
+.selection-bar p { color: var(--muted-foreground) !important; }
+#selection-summary { color: var(--foreground) !important; font-weight: 600; }
+
+/* -------------------------------------------------------- home / shorcuts -- */
+.home-grid > div,
+.home-grid [data-slot="body"] { background: transparent !important; }
+.home-grid h3 { font-size: 15px !important; }
+.home-grid p { color: var(--muted-foreground) !important; }
+.home-grid kbd,
+.shortcut-item kbd {
+  background: var(--surface-3) !important;
+  border: 1px solid var(--hairline) !important;
+  border-bottom-width: 1px !important;
+  border-radius: var(--r-xs) !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+  font-family: 'Space Mono', ui-monospace, monospace !important;
+  font-size: 11px;
+}
+.shortcut-heading h3 { font-size: 15px !important; font-weight: 600 !important; }
+.shortcut-item { border-radius: var(--r-md); transition: background-color 0.15s ease; }
+.shortcut-item:hover { background: var(--surface-2) !important; }
+.shortcut-item span { color: var(--muted-foreground); font-size: 12px; }
+.shortcut-panel > p { color: var(--muted-foreground) !important; font-size: 12px; line-height: 1.55; }
+.reset-shortcut kbd { border-color: color-mix(in oklch, var(--foreground) 35%, transparent) !important; }
+.reset-shortcut { color: var(--foreground) !important; }
+.reset-shortcut span { color: var(--muted-foreground) !important; }
+
+/* values and hints that shipped hard-coded blue, now neutral emphasis */
+.remap-pair-key b,
+.remap-target-preview b,
+#modify-interval-value,
+.programming-slot-hint,
+.modify-type-row small,
+.key-library-head small,
+.remap-target-preview small {
+  color: var(--foreground) !important;
+}
+.programming-slot-hint,
+.modify-type-row small,
+.key-library-head small,
+.remap-target-preview small { color: var(--muted-foreground) !important; }
+.remap-pair-arrow { color: var(--muted-foreground) !important; }
+#key-state-summary { color: var(--muted-foreground) !important; }
+.missing-key-button.selected,
+.panel .full-size-key.selected { background: var(--primary) !important; border-color: var(--primary) !important; color: var(--primary-foreground) !important; }
+
+/* ----------------------------------------------------------- maintenance --- */
+.device-maintenance { border-top: 1px solid var(--hairline); padding-top: 18px; margin-top: 20px; }
+.device-maintenance h3 { font-size: 14px !important; font-weight: 600 !important; margin: 0 0 6px; }
+.device-maintenance p { color: var(--muted-foreground) !important; font-size: 12px; margin: 0 0 14px; }
+.device-maintenance { display: flex; flex-wrap: wrap; gap: 8px; }
+.device-maintenance h3,
+.device-maintenance p { flex-basis: 100%; }
+
+.device-option { padding: 18px !important; transition: border-color 0.18s ease, transform 0.18s ease; }
+.device-option:hover {
+  border-color: color-mix(in oklch, var(--foreground) 26%, transparent) !important;
+  transform: translateY(-1px);
+  box-shadow: none !important;
+}
+.device-option h3 { font-size: 14px !important; font-weight: 600 !important; }
+.device-option p { color: var(--muted-foreground) !important; font-size: 12px !important; }
+.device-option-heading { gap: 14px; }
+
+.performance-card { padding: 18px !important; }
+.performance-heading h2 { font-size: 16px !important; font-weight: 600 !important; }
+.performance-card > p { color: var(--muted-foreground) !important; font-size: 12px; }
+
+/* ---------------------------------------------------------- programming ---- */
+.programming-help-card small { color: var(--muted-foreground) !important; }
+.programming-help-card h3 { font-size: 17px !important; font-weight: 600 !important; }
+.programming-help-card p { color: var(--muted-foreground) !important; font-size: 12.5px !important; line-height: 1.6; }
+.programming-help-step { color: var(--foreground) !important; font-size: 12.5px !important; }
+.programming-help-step b {
+  background: var(--surface-3) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs) !important;
+  font-variant-numeric: tabular-nums;
+}
+#programming-layout { gap: 14px !important; }
+
+.programming-card {
+  overflow: hidden;
+  transition: border-color 0.18s ease;
+}
+.programming-card:hover { border-color: color-mix(in oklch, var(--foreground) 20%, transparent) !important; }
+.programming-card > summary {
+  padding: 14px 18px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+  letter-spacing: -0.005em;
+}
+.programming-card > summary::after {
+  color: var(--muted-foreground) !important;
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), color 0.15s ease;
+}
+.programming-card[open] > summary { border-bottom: 1px solid var(--hairline) !important; }
+/* The card owns the surface. A `.panel` nested inside it must not add a second
+   set of rounded corners and a second background on top of the card. */
+.programming-card > .preset-panel,
+.programming-card > .panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 20px !important;
+  margin: 0 !important;
+}
+.programming-card > .preset-panel > small,
+.programming-card > .preset-panel > h2 { display: none !important; }
+
+.programming-card > summary:hover { background: var(--surface-2) !important; }
+/* One indent for every direct child of a card body, so controls, notes,
+   action rows and nested editors share the same left edge. */
+.programming-card > p,
+.programming-card > .controls,
+.programming-card > .actions,
+.programming-card > label,
+.programming-card > hr,
+.programming-card > .modify-editor,
+.programming-card > #remap-library-layout {
+  margin-left: 20px !important;
+  margin-right: 20px !important;
+}
+/* The Remap card owns the surface; its side column and character library are
+   grouping regions inside it, not cards of their own. */
+.remap-library-side,
+#key-library {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+#key-library {
+  padding: 0 !important;
+  max-height: 520px;
+}
+.remap-library-side h3 { color: var(--foreground) !important; font-size: 14px !important; }
+.key-library-category { border-top: 1px solid var(--hairline) !important; }
+.key-library-category summary { color: var(--foreground) !important; font-size: 12.5px !important; }
+.remap-pair-key { min-height: 76px; }
+
+/* The Modify editor is part of the Remap card, not a card of its own. */
+.modify-editor {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 16px 20px !important;
+}
+.modify-editor > * { min-width: 0; }
+.programming-card > p,
+.programming-card > .actions span,
+.programming-group-note,
+.programming-card > .preset-panel > p {
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px !important;
+  line-height: 1.55;
+}
+.programming-card > hr { border-top: 1px solid var(--hairline) !important; }
+.programming-card > label { color: var(--muted-foreground); font-size: 12.5px; }
+
+/* Assignment slots are wells you click, not filled buttons. They must win over
+   the generic `.programming-card button` treatment above. */
+.programming-card .programming-slot,
+.programming-slot {
+  background: var(--surface-2) !important;
+  background-image: none !important;
+  border: 1px dashed color-mix(in oklch, var(--foreground) 26%, transparent) !important;
+  border-radius: var(--r-lg) !important;
+  color: var(--muted-foreground) !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+.programming-card .programming-slot span,
+.programming-slot span { color: var(--muted-foreground) !important; letter-spacing: 0.1em !important; }
+.programming-card .programming-slot b,
+.programming-slot b { color: var(--foreground) !important; font-weight: 600 !important; }
+.programming-card .programming-slot:hover,
+.programming-slot:hover {
+  border-color: color-mix(in oklch, var(--foreground) 45%, transparent) !important;
+  border-style: solid !important;
+  background: var(--surface-3) !important;
+  transform: translateY(-1px);
+}
+.programming-card .programming-slot.assigned,
+.programming-slot.assigned {
+  border-style: solid !important;
+  border-color: color-mix(in oklch, var(--foreground) 32%, transparent) !important;
+  background: var(--surface-3) !important;
+}
+.programming-card .programming-slot.picking,
+.programming-slot.picking {
+  border-style: solid !important;
+  border-color: var(--foreground) !important;
+  background: var(--surface-3) !important;
+  box-shadow: 0 0 0 1px var(--foreground) !important;
+}
+.programming-slot-hint { color: var(--muted-foreground) !important; }
+.programming-preset-row { color: var(--muted-foreground) !important; }
+
+.programming-icon-option {
+  color: var(--foreground) !important;
+  font-weight: 500 !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.programming-icon-option:hover {
+  background: var(--surface-3) !important;
+  border-color: color-mix(in oklch, var(--foreground) 30%, transparent) !important;
+}
+.programming-icon-option.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+}
+.programming-icon-option.unsupported,
+.programming-icon-option.unsupported:hover {
+  opacity: 0.35 !important;
+  background: var(--surface-2) !important;
+  border-color: var(--hairline) !important;
+  color: var(--muted-foreground) !important;
+}
+.programming-icon-section h4 { color: var(--foreground) !important; font-size: 12px !important; }
+.programming-icon-section h4::before {
+  background: var(--surface-3) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-xs) !important;
+}
+.programming-off-card > h3 { font-size: 15px !important; font-weight: 600 !important; }
+.programming-off-card p { color: var(--muted-foreground) !important; font-size: 12.5px !important; }
+
+.remap-pair-key {
+  background: var(--surface-2) !important;
+  border: 1px dashed color-mix(in oklch, var(--foreground) 26%, transparent) !important;
+  border-radius: var(--r-md) !important;
+  color: var(--foreground) !important;
+}
+.remap-pair-key.assigned { border-style: solid !important; border-color: color-mix(in oklch, var(--foreground) 40%, transparent) !important; }
+.remap-pair-key small { color: var(--muted-foreground) !important; }
+
+#full-size-picker { gap: 3px !important; }
+.full-size-key {
+  color: var(--foreground) !important;
+  border-radius: var(--r-xs) !important;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.full-size-key:hover { border-color: var(--foreground) !important; background: var(--surface-3) !important; }
+.full-size-key.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+}
+
+.media-icon-button,
+.mouse-key-button {
+  color: var(--foreground) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.media-icon-button:hover,
+.mouse-key-button:hover { border-color: color-mix(in oklch, var(--foreground) 30%, transparent) !important; }
+.media-icon-button.selected { background: var(--primary) !important; color: var(--primary-foreground) !important; }
+
+.key-library-head input {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--input) !important;
+  border-radius: var(--r-md) !important;
+  color: var(--foreground) !important;
+}
+.key-library-category { color: var(--muted-foreground) !important; }
+.key-library-button {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-xs) !important;
+  color: var(--foreground) !important;
+}
+.key-library-button:hover { border-color: var(--foreground) !important; }
+.key-library-button.selected,
+.mouse-key-button.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+}
+#key-library-apply {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: none !important;
+}
+#key-library-apply:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 88%, var(--background)) !important;
+}
+
+/* ------------------------------------------------------------- lighting ---- */
+/* Two levels of depth, not four: the layer card is the only card, and every
+   control group inside it is a well. The colours/effects columns are flat
+   grouping columns, so a card never sits inside a card. */
+.lighting-panel {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+.lighting-layer-card {
+  padding: 20px !important;
+  margin: 14px 0 !important;
+}
+
+.lighting-colours-card,
+.lighting-effects-card,
+.lighting-under-colours-card,
+.lighting-under-effects-card,
+.lighting-single-colours-card,
+.lighting-single-brightness-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  min-width: 0;
+}
+
+.lighting-section { padding: 14px !important; margin: 12px 0 !important; }
+
+/* Every label and control inside a lighting column sits on one vertical line.
+   Wells keep their 14px inner padding, so plain children get the same inset. */
+.lighting-colours-card > h3,
+.lighting-effects-card > h3,
+.lighting-under-colours-card > h3,
+.lighting-under-effects-card > h3,
+.lighting-single-colours-card > h3,
+.lighting-single-brightness-card > h3,
+.lighting-effects-card > .controls,
+.lighting-effects-card > p,
+.lighting-effects-card > button,
+.lighting-under-effects-card > label,
+.lighting-under-effects-card > button,
+.lighting-under-effects-card > p,
+.lighting-single-colours-card > button,
+.lighting-single-colours-card > p,
+.lighting-single-colours-card > .controls,
+.lighting-colours-card > .controls,
+.lighting-colours-card > #lighting-color-controls,
+.lighting-under-colours-card > .lighting-under-colour,
+.direction-control {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+}
+.lighting-colours-card > h3,
+.lighting-effects-card > h3,
+.lighting-under-colours-card > h3,
+.lighting-under-effects-card > h3,
+.lighting-single-colours-card > h3,
+.lighting-single-brightness-card > h3 {
+  background: transparent;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.lighting-section h3 {
+  color: var(--muted-foreground) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+.lighting-panel .controls { gap: 10px; }
+.lighting-caption { color: var(--muted-foreground) !important; font-size: 12px; }
+.lighting-power > span { color: var(--foreground) !important; font-weight: 500; }
+.lighting-panel > .lighting-layer-card > hr,
+.lighting-effects-card > hr { border-top: 1px solid var(--hairline) !important; }
+
+/* Column headings sit on the card, so they read as labels, not card titles. */
+.lighting-colours-card > h3,
+.lighting-effects-card > h3,
+.lighting-under-colours-card > h3,
+.lighting-under-effects-card > h3,
+.lighting-single-colours-card > h3,
+.lighting-single-brightness-card > h3 {
+  color: var(--foreground) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
+  text-transform: none !important;
+  margin: 0 0 12px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--hairline);
+}
+.lighting-effects-card > h3:first-child { border-bottom: 1px solid var(--hairline) !important; }
+.lighting-under-colour > h3,
+.lighting-under-mode h3 { color: var(--muted-foreground) !important; }
+.lighting-under-effects-card > h3 ~ h3 {
+  color: var(--muted-foreground) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+}
+.lighting-under-effects-card > .lighting-section.no-speed,
+.lighting-effects-card > .lighting-section.no-speed { opacity: 0.45 !important; }
+.lighting-under-effects-card > .lighting-section.no-speed .range-control output { color: var(--muted-foreground) !important; }
+.direction-control { border-top: 1px solid var(--hairline) !important; }
+.color-field { color: var(--muted-foreground) !important; font-size: 12px; }
+.lighting-panel input[type="color"],
+.lighting-panel #lighting-color-controls input[type="color"],
+.lighting-panel #underlight-color,
+.lighting-panel #single-color {
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-lg) !important;
+  background: var(--surface-2) !important;
+}
+
+/* ---------------------------------------------------------- calibration ---- */
+.calibration-panel { display: flex; flex-direction: column; gap: 14px; }
+
+.calibration-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.calibration-heading h2 {
+  margin: 0 !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+.calibration-heading p {
+  margin: 4px 0 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.calibration-actions,
+.calibration-run { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.calibration-actions { flex: none; }
+.calibration-run {
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.calibration-status {
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.calibration-status:empty { display: none; }
+
+.calibration-live {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--muted-foreground) !important;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.calibration-live.active { display: flex; }
+.calibration-live.active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--foreground);
+  animation: cal-pulse 1.1s ease-in-out infinite;
+}
+@keyframes cal-pulse { 50% { opacity: 0.25; } }
+
+/* Tally: how many switches sit in each state right now. */
+.calibration-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.calibration-tally[hidden] { display: none; }
+.calibration-tally-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  font-size: 12px;
+}
+.calibration-tally-cell i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklch, var(--foreground) 45%, transparent);
+}
+.calibration-tally-cell span { color: var(--muted-foreground); }
+.calibration-tally-cell b {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* One hint line replaces the five-chip legend; the tally already carries the
+   states that are present, so a second key would only repeat them. */
+.calibration-hint {
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+/* State dots share one tone map, so a shape always means the same thing. */
+.calibration-tally-cell i,
+.calibration-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklch, var(--foreground) 45%, transparent);
+  background: transparent;
+}
+[data-tone="ok"] i,
+[data-tone="ok"] .calibration-dot {
+  background: var(--foreground);
+  border-color: var(--foreground);
+}
+[data-tone="not-calibrated"] i,
+[data-tone="not-calibrated"] .calibration-dot {
+  background: transparent;
+  border-color: color-mix(in oklch, var(--foreground) 45%, transparent);
+}
+[data-tone="pending"] i,
+[data-tone="pending"] .calibration-dot {
+  background: transparent;
+  border-color: var(--foreground);
+  border-style: dashed;
+}
+[data-tone="error"] i,
+[data-tone="error"] .calibration-dot {
+  background: transparent;
+  border-color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--foreground);
+}
+[data-tone="empty"] i,
+[data-tone="empty"] .calibration-dot {
+  border-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+}
+
+.calibration-details { border-top: 1px solid var(--hairline); padding-top: 12px; }
+.calibration-details > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calibration-details > summary::-webkit-details-marker { display: none; }
+.calibration-details > summary::after {
+  content: "⌄";
+  font-size: 15px;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+.calibration-details[open] > summary::after { transform: rotate(180deg); }
+.calibration-details > summary:hover { color: var(--foreground); }
+.calibration-details-body { padding-top: 10px; }
+.calibration-details-body p {
+  margin: 0 0 8px !important;
+  color: var(--muted-foreground) !important;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.calibration-details-body p:last-child { margin-bottom: 0 !important; }
+
+/* Board ---------------------------------------------------------------- */
+#calibration-map {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.calibration-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--surface-3) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-sm) !important;
+  color: var(--foreground) !important;
+  box-shadow: inset 0 -2px 0 color-mix(in oklch, var(--background) 70%, #000);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
+}
+.calibration-key .calibration-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calibration-key .calibration-range {
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.calibration-key .calibration-dot { width: 5px; height: 5px; }
+.calibration-key[data-state="ok"] .calibration-range { color: var(--foreground); }
+.calibration-key[data-state="not-calibrated"] { border-style: dashed !important; }
+.calibration-key[data-state="pending"] { border-style: dashed !important; }
+.calibration-key[data-state="error"] {
+  border-style: double !important;
+  border-color: var(--foreground) !important;
+}
+.calibration-key[data-state="error"] .calibration-label { text-decoration: underline; }
+
+#calibration-map .calibration-key:hover {
+  border-color: color-mix(in oklch, var(--foreground) 40%, transparent) !important;
+  transform: translateY(-1px);
+  filter: none !important;
+}
+#calibration-map .calibration-key.chosen {
+  background: var(--surface-4) !important;
+  border-color: var(--foreground) !important;
+  box-shadow: 0 0 0 1px var(--foreground) !important;
+}
+.calibration-key.changed {
+  border-color: var(--foreground) !important;
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--foreground) 25%, transparent) !important;
+}
+.calibration-key.changed .calibration-range { color: var(--foreground); }
+
+@media (prefers-reduced-motion: reduce) {
+  .calibration-live.active::before { animation: none; }
+  .calibration-key:hover { transform: none; }
+}
+
+#status, #pair-status { color: var(--muted-foreground) !important; }
+#status:not(:empty)::before { content: "› "; color: var(--foreground); }
+.calibration-read-status { color: var(--muted-foreground) !important; }
+
+/* -------------------------------------------------------------- dialogs ---- */
+dialog {
+  background: var(--popover) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-xl) !important;
+  color: var(--popover-foreground) !important;
+  box-shadow: var(--elevate);
+  padding: 22px !important;
+}
+dialog::backdrop { background: oklch(0 0 0 / 64%); }
+dialog h2, dialog h3 { color: var(--foreground) !important; }
+#tester-capture { border: 1px dashed color-mix(in oklch, var(--foreground) 30%, transparent) !important; border-radius: var(--r-lg) !important; }
+#tester-capture:focus { outline: 2px solid var(--ring) !important; outline-offset: 2px !important; }
+#tester-log { background: var(--surface-2) !important; color: var(--muted-foreground) !important; border-radius: var(--r-md) !important; }
+.tester-close { background: transparent !important; color: var(--muted-foreground) !important; }
+.tester-close:hover { background: var(--accent) !important; color: var(--foreground) !important; }
+
+/* ------------------------------------------------------------- boot screen -- */
+.boot-screen {
+  background: var(--background) !important;
+  background-image: none !important;
+}
+.boot-card {
+  background: var(--card) !important;
+  border: 1px solid var(--hairline) !important;
+  border-radius: var(--r-2xl) !important;
+  box-shadow: var(--elevate) !important;
+}
+.boot-brand img { filter: grayscale(1); }
+.boot-brand-name { color: var(--foreground) !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
+.boot-brand-name span { color: var(--muted-foreground) !important; }
+.boot-brand-name small { color: var(--muted-foreground) !important; }
+.boot-title { color: var(--foreground) !important; font-weight: 650 !important; letter-spacing: -0.03em !important; }
+.boot-text, .boot-note { color: var(--muted-foreground) !important; }
+.boot-note--small { color: color-mix(in oklch, var(--muted-foreground) 80%, transparent) !important; }
+.boot-status { color: var(--muted-foreground) !important; }
+.boot-status[data-tone="pending"] { color: color-mix(in oklch, var(--foreground) 80%, transparent) !important; }
+.boot-status[data-tone="ok"] { color: var(--foreground) !important; font-weight: 600; }
+.boot-status[data-tone="error"] { color: var(--foreground) !important; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.boot-button {
+  background: var(--primary) !important;
+  background-image: none !important;
+  color: var(--primary-foreground) !important;
+  border-radius: var(--r-md) !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+}
+.boot-button:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 88%, var(--background)) !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: translateY(-1px);
+}
+.boot-button:active:not(:disabled) { transform: scale(0.98); }
+.boot-button:focus-visible { outline: 2px solid var(--ring) !important; outline-offset: 2px !important; }
+.boot-badges span {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--hairline) !important;
+  color: var(--muted-foreground) !important;
+}
+
+/* A slider with no device reading must not look like a real 50% value. */
+input[type="range"]:disabled {
+  opacity: 0.45;
+}
+input[type="range"]:disabled::-webkit-slider-thumb {
+  background: var(--muted-foreground);
+  box-shadow: none;
+}
+#single-brightness.is-empty { opacity: 0.4; }
+#single-brightness.is-empty::-webkit-slider-thumb { opacity: 0; }
+#single-brightness.is-empty::-moz-range-thumb { opacity: 0; }
+output:empty::after { content: "—"; color: var(--muted-foreground); }
+
+/* --------------------------------------------------------- key tester ------ */
+.tester-dialog {
+  width: min(1240px, calc(100vw - 40px)) !important;
+  max-width: none !important;
+  /* A modal dialog is inset:0 in the top layer, so `height: auto` stretches it
+     to the viewport. fit-content keeps it sized to its own content. */
+  height: fit-content !important;
+  max-height: calc(100vh - 48px) !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.tester-dialog::backdrop { background: oklch(0 0 0 / 64%); }
+
+.tester-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+}
+
+.tester-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tester-heading h2 {
+  margin: 0 !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+.tester-heading p {
+  margin: 5px 0 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.tester-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.tester-close {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  font-weight: 400 !important;
+}
+
+.tester-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr);
+  gap: 10px;
+}
+.tester-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  min-width: 0;
+}
+.tester-stat span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tester-stat b {
+  color: var(--foreground);
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tester-board,
+#key-tester .tester-board {
+  position: relative;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  aspect-ratio: 1120 / 370;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-2xl);
+  overflow: hidden;
+}
+/* Legacy sizing from style.css / boot.css must not override the board shape. */
+.upstream-keyboard-tester,
+#key-tester .upstream-keyboard-tester { display: none !important; }
+#key-tester {
+  width: min(1240px, calc(100vw - 40px)) !important;
+  max-width: none !important;
+  height: fit-content !important;
+  max-height: calc(100vh - 48px) !important;
+}
+.tester-key {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--hairline);
+  border-bottom-color: color-mix(in oklch, var(--background) 70%, #000);
+  border-radius: var(--r-sm);
+  box-shadow: 0 2px 0 color-mix(in oklch, var(--background) 75%, #000);
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background-color 0.1s ease, border-color 0.1s ease,
+    box-shadow 0.1s ease, transform 0.1s ease;
+}
+/* Untested caps read slightly recessed so misses stand out at a glance. */
+.tester-key.is-untested { color: var(--muted-foreground); }
+.tester-key.is-tested {
+  border-color: color-mix(in oklch, var(--foreground) 30%, transparent);
+}
+.tester-key.is-held {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: 0 0 0 1px var(--foreground), 0 1px 0 color-mix(in oklch, var(--background) 75%, #000);
+  transform: translateY(1px);
+}
+
+.tester-foot { display: flex; }
+.tester-log {
+  flex: 1;
+  min-height: 68px;
+  max-height: 120px;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+  font-family: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  scrollbar-color: var(--surface-4) transparent;
+}
+.tester-log:empty::before {
+  content: "No keys pressed yet.";
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+.tester-log-row { white-space: pre; }
+.tester-log-row:first-child { color: var(--foreground); }
+
+@media (max-width: 720px) {
+  .tester-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tester-shell { padding: 14px; gap: 12px; }
+  .tester-dialog { width: calc(100vw - 20px) !important; }
+  .tester-board { overflow-x: auto; }
+  .tester-key { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tester-key { transition: none; }
+  .tester-key.is-held { transform: none; }
+}
+
+/* ============================================================ responsive === */
+/* The fixed 234px rail is the desktop shape. Below it the rail becomes a
+   horizontal strip so the workspace keeps its width instead of overflowing. */
+@media (max-width: 900px) {
+  body { display: block; }
+
+  #app-shell {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    z-index: auto;
+  }
+
+  .app-sidebar {
+    height: auto !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 6px !important;
+    width: 100%;
+    padding: 10px 12px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--hairline) !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app-sidebar::-webkit-scrollbar { display: none; }
+
+  .logo-mark {
+    flex: none;
+    padding: 0 8px 0 2px !important;
+    font-size: 18px !important;
+    gap: 7px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .logo-mark img { width: 20px !important; height: 20px !important; }
+  .logo-mark span { display: none !important; }
+  .nav-caption, .sidebar-foot { display: none !important; }
+
+  .app-sidebar .route-button {
+    flex: none;
+    width: auto !important;
+    min-width: 0;
+    padding: 0 10px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    border-radius: 999px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap;
+  }
+  .app-sidebar .route-button::before { display: none; }
+  .app-sidebar .route-button.selected,
+  .app-sidebar .route-button[aria-current="page"] {
+    background: var(--primary) !important;
+    color: var(--primary-foreground) !important;
+  }
+  .route-icon { width: auto; font-size: 14px !important; }
+  .settings-route { margin-top: 0 !important; margin-left: auto !important; }
+
+  main {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 16px 16px 48px !important;
+  }
+
+  .page-heading {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 12px;
+    padding: 8px 0 6px !important;
+  }
+  .page-heading h2 { font-size: 24px !important; }
+
+  .keyboard,
+  #keyboard,
+  #calibration-map {
+    overflow-x: auto;
+    min-width: 0 !important;
+  }
+
+  .programming-layout,
+  #programming-layout {
+    grid-template-columns: 1fr !important;
+  }
+  .lighting-back-content,
+  .lighting-under-content,
+  .lighting-single-content,
+  .settings-grid,
+  .device-options-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .home-grid { grid-template-columns: 1fr !important; }
+  .shortcut-grid { grid-template-columns: 1fr !important; }
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 520px) {
+  main { padding: 12px 12px 40px !important; }
+  .panel, .shortcut-panel, .device-option, .performance-card { padding: 14px !important; }
+  .lighting-layer-card { padding: 12px !important; }
+  .controls { grid-template-columns: 1fr !important; }
+  .keyboard .key { min-width: 0; }
+  input, select, textarea { font-size: 16px; }
+}
+
+/* ================================================================= motion == */
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ui-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ui-expand {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-heading { animation: ui-rise 0.24s cubic-bezier(0.2, 0, 0, 1) both; }
+.panel,
+.shortcut-panel { animation: ui-rise 0.26s cubic-bezier(0.2, 0, 0, 1) both; }
+.tab-enter { animation: ui-rise 0.22s cubic-bezier(0.2, 0, 0, 1) both !important; }
+.lighting-layer-card:not([hidden]),
+.programming-group-panel:not([hidden]) { animation: ui-rise 0.2s cubic-bezier(0.2, 0, 0, 1) both; }
+
+.programming-card[open] > p,
+.programming-card[open] > .controls,
+.programming-card[open] > .actions,
+.programming-card[open] > .preset-panel,
+.lighting-panel .lighting-section,
+.device-option { animation: ui-expand 0.2s cubic-bezier(0.2, 0, 0, 1) both; }
+
+.device-option:hover,
+.programming-card:hover,
+.lighting-colours-card:hover,
+.lighting-effects-card:hover,
+.lighting-under-colours-card:hover,
+.lighting-under-effects-card:hover { transform: translateY(-1px); }
+
+.keyboard .key { will-change: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .page-heading,
+  .panel,
+  .shortcut-panel,
+  .tab-enter,
+  .lighting-layer-card:not([hidden]),
+  .programming-group-panel:not([hidden]),
+  .programming-card[open] > p,
+  .programming-card[open] > .controls,
+  .programming-card[open] > .actions,
+  .programming-card[open] > .preset-panel,
+  .lighting-panel .lighting-section,
+  .device-option { animation: ui-fade 0.12s linear both !important; }
+  .device-option:hover,
+  .programming-card:hover,
+  .programming-slot:hover,
+  .key:active,
+  .panel button:hover:not(:disabled),
+  .boot-button:hover:not(:disabled) { transform: none !important; }
+  .route-button::before { transition: opacity 0.01ms !important; }
+}
+
+/* Selection, caret and scrollbar */
+::selection { background: color-mix(in oklch, var(--foreground) 22%, transparent); color: var(--foreground); }
+html { color-scheme: dark; scrollbar-color: var(--surface-4) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-4);
+  border: 3px solid var(--background);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: color-mix(in oklch, var(--foreground) 30%, transparent); }
