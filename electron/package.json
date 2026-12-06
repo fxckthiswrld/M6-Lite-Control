@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "m6-lite-control",
-  "version": "0.10.83",
+  "version": "0.10.84",
   "private": true,
   "main": "main.js",
   "scripts": {

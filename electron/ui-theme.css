@@ -406,6 +406,14 @@ small, .muted { color: var(--muted-foreground) !important; letter-spacing: 0.08e
   font-family: "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif !important;
   font-variant-emoji: text;
 }
+/* Sidebar icons are replaced with one lucide stroke set (ui-nav-icons.js). */
+.route-icon .route-icon-svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+}
+.route-icon:has(.route-icon-svg) { display: flex; align-items: center; justify-content: center; }
 
 /* Symbol glyphs ship as Unicode; keep them text-monochrome instead of colour
    emoji. Covers media/mouse previews and key legends too. */
@@ -837,29 +845,24 @@ body[data-page="lighting"] .key.key-selected {
 .key-legend .trigger-value::before { content: "▼"; }
 
 body[data-page="home"] .key[data-shortcut]:after { color: var(--muted-foreground) !important; }
-body[data-page="programming"] .key[data-assignment]:after,
-body[data-page="range"] .key[data-assignment]:after {
+body[data-page="programming"] .key[data-assignment]:after {
   background: var(--surface-4) !important;
   border: 1px solid color-mix(in oklch, var(--foreground) 24%, transparent) !important;
   color: var(--foreground) !important;
   font-weight: 600 !important;
 }
-body[data-page="programming"] .key[data-assignment-kind="dks"]:after,
-body[data-page="range"] .key[data-assignment-kind="dks"]:after {
+body[data-page="programming"] .key[data-assignment-kind="dks"]:after {
   background: color-mix(in oklch, var(--foreground) 16%, transparent) !important;
   border-color: color-mix(in oklch, var(--foreground) 40%, transparent) !important;
   color: var(--foreground) !important;
 }
-body[data-page="programming"] .key[data-assignment-kind="snap"]:after,
-body[data-page="range"] .key[data-assignment-kind="snap"]:after {
+body[data-page="programming"] .key[data-assignment-kind="snap"]:after {
   background: color-mix(in oklch, var(--foreground) 10%, transparent) !important;
   border-style: dashed !important;
   color: var(--foreground) !important;
 }
 body[data-page="programming"] .key[data-assignment-kind="fn"]:after,
-body[data-page="range"] .key[data-assignment-kind="fn"]:after,
-body[data-page="programming"] .key[data-assignment-kind="media"]:after,
-body[data-page="range"] .key[data-assignment-kind="media"]:after {
+body[data-page="programming"] .key[data-assignment-kind="media"]:after {
   background: var(--surface-2) !important;
   border-color: var(--hairline) !important;
   color: var(--foreground) !important;

@@ -128,21 +128,6 @@ function renderProgrammingIconPicker(select){
 const programmingSourceIds=new Set(['remap-source','modify-source','media-source','layer-source','dks-source','dks-target','hotkey-source','pair-first','pair-second','modify-target']);
 for(const select of programmingLayout.querySelectorAll('select'))if(!programmingSourceIds.has(select.id))renderProgrammingIconPicker(select);
 const settingsFooter=document.createElement('div');settingsFooter.id='settings-footer';settingsPanel.append(settingsFooter);
-const deviceData=document.createElement('section');deviceData.id='device-data';deviceData.className='device-data';
-const deviceDataHeading=document.createElement('h3');deviceDataHeading.textContent='Device data';
-const deviceDataText=document.createElement('p');deviceDataText.textContent='Reads and saves happen automatically when you open a page or change a setting.';
-const deviceDataActions=document.createElement('div');deviceDataActions.className='actions device-data-actions';
-const deviceDataStatus=document.createElement('p');deviceDataStatus.id='device-data-status';deviceDataStatus.setAttribute('role','status');deviceDataStatus.setAttribute('aria-live','polite');
-for(const id of ['read','save-memory']){const button=document.getElementById(id);if(button)deviceDataActions.append(button);}
-deviceData.append(deviceDataHeading,deviceDataText,deviceDataActions,deviceDataStatus);
-settingsPanel.insertBefore(deviceData,settingsPanel.children[1]||null);
-const performanceCard=settingsPanel.querySelector('.performance-card');
-if(performanceCard){
- const modeBlock=[performanceCard];
- let sibling=performanceCard.nextElementSibling;
- while(sibling&&sibling.tagName==='P'&&sibling.id!=='device-settings-status'){modeBlock.push(sibling);sibling=sibling.nextElementSibling;}
- for(const node of modeBlock)settingsPanel.insertBefore(node,deviceData);
-}
 {
  const settingsHeading=settingsPanel.querySelector('small'),settingsFooterNode=settingsPanel.querySelector('#settings-footer'),settingsOptions=settingsPanel.querySelector('.device-options-grid');
  if(settingsOptions){
@@ -279,6 +264,9 @@ function navigateUI(page){
  programmingLayout.hidden=page!=='programming';
  profileBar.hidden=!['range','programming'].includes(page);selectionBar.hidden=page!=='range';
  $('keyboard').hidden=['settings','calibration'].includes(page);keyStateSummary.hidden=page!=='programming';
+ // Key tooltips are page-specific: drop any left over from the previous page so
+ // Key Range hints never follow the pointer onto Lighting or Programming.
+ if(page!=='range')for(const key of $('keyboard').querySelectorAll('.key'))key.removeAttribute('title');
  const calibrationMap=$('calibration-map');if(calibrationMap)calibrationMap.hidden=page!=='calibration';
  document.querySelector('.key-legend').hidden=page!=='range';lightingStudio.hidden=page!=='lighting';
  programmingTabs.hidden=page!=='programming';

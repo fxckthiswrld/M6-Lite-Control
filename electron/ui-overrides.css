@@ -162,7 +162,7 @@ body[data-page=programming] .key[data-assignment-kind=fn]:after,body[data-page=p
 .hotkey-toggle input[type=checkbox]:focus-visible{outline:2px solid #008cff;outline-offset:2px}
 .hotkey-interval{display:flex;align-items:center;gap:10px;color:#d4d4d8}
 #hotkey-interval-value{min-width:30px;color:#8fd3ff;font-size:12px}
-body[data-page=programming] .key.key-dks-target,body[data-page=range] .key.key-dks-target{outline:2px solid #5ee9a8;outline-offset:-2px}
+body[data-page=programming] .key.key-dks-target{outline:2px solid #5ee9a8;outline-offset:-2px}
 
 .programming-overview{display:flex;flex-direction:column;gap:16px;margin-bottom:6px}
 .programming-group-bar{display:flex;gap:4px;padding:4px;background:#27272a;border-radius:999px;margin:18px 0;width:fit-content}

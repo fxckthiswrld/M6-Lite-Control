@@ -769,6 +769,8 @@ function updateProgrammingIndicators(){
 }
 function updateKeyValues(){
   if(!profile)return;
+  // Travel tooltips only belong on Key Range, where the caps show those values.
+  const showTips=document.body.dataset.page==='range';
   for(const button of document.querySelectorAll('.key')){
     const key=profile.keys.find(k=>`${k.row}:${k.col}`===button.dataset.id);if(!key)continue;
     const values=displayTravel(key),mode=key.rtOn?'RT':'Mechanical';
@@ -776,7 +778,8 @@ function updateKeyValues(){
     const description=`${button.querySelector('.key-label').textContent}, ${mode}, Trig ${values.trigger} mm, Release ${values.release} mm`;
     const assignment=programming?.keys.find(k=>k.row+':'+k.col===button.dataset.id);
     const state=assignment?(assignment.locked===1?', key disabled':', key enabled'):', key enabled state unavailable';
-    button.title=description+state;button.setAttribute('aria-label',description+state);
+    if(showTips){button.title=description+state;button.setAttribute('aria-label',description+state);}
+    else{button.removeAttribute('title');button.removeAttribute('aria-label');}
   }
 }
 // The caps occupy 0..642 units in keyboard-layout.json, not the 680 the old
@@ -986,7 +989,7 @@ async function applyPair(disable=false){
 }
 $('pair-apply').onclick=()=>applyPair();$('pair-disable').onclick=()=>applyPair(true);
 const settingsPanel=document.createElement('section');settingsPanel.className='panel';settingsPanel.id='settings-panel';settingsPanel.hidden=true;
-settingsPanel.innerHTML='<small>DEVICE SETTINGS</small><div class="performance-card"><div class="performance-heading"><h2 id="performance-name">Keyboard Mode</h2><label class="fps-switch"><span>FPS Enhance</span><input id="device-fps" type="checkbox" disabled></label></div><p>Switching modes reboots the keyboard.</p><div class="performance-modes" role="group" aria-label="Keyboard mode"><button type="button" data-performance-mode="0" aria-pressed="false">BeastMode</button><button type="button" data-performance-mode="1" aria-pressed="false">EyeMode</button><button type="button" data-performance-mode="2" aria-pressed="false">DevMode</button></div><div class="actions"><button id="device-mode-apply" disabled>Apply mode</button><button id="device-settings-read" class="secondary">Refresh</button></div></div><p>FPS Enhance is independent of the selected mode. It prioritizes scanning the two rows containing WASD; other rows use a lower scan rate.</p><p>Applying either setting reconnects the keyboard. Saved to device memory automatically.</p><p id="device-settings-status" role="status"></p>';
+settingsPanel.innerHTML='<div class="performance-card"><div class="performance-heading"><h2 id="performance-name">Keyboard Mode</h2><label class="fps-switch"><span>FPS Enhance</span><input id="device-fps" type="checkbox" disabled></label></div><p>Switching modes reboots the keyboard.</p><div class="performance-modes" role="group" aria-label="Keyboard mode"><button type="button" data-performance-mode="0" aria-pressed="false">BeastMode</button><button type="button" data-performance-mode="1" aria-pressed="false">EyeMode</button><button type="button" data-performance-mode="2" aria-pressed="false">DevMode</button></div><div class="actions"><button id="device-mode-apply" disabled>Apply mode</button><button id="device-settings-read" class="secondary">Refresh</button></div></div><p class="settings-footnote">FPS Enhance is independent of the selected mode. It prioritizes scanning the two rows containing WASD; other rows use a lower scan rate. Applying either setting reconnects the keyboard; it is saved to device memory automatically.</p><p id="device-settings-status" role="status"></p>';
 remapPanel.after(settingsPanel);let deviceSettings=null,performanceDraft=null;
 settingsPanel.insertAdjacentHTML('beforeend',`
  <div class="device-options-grid">
