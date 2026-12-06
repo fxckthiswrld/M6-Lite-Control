@@ -243,7 +243,7 @@ function EffectGlyph({ effect, pending }) {
   );
 }
 
-function EffectTiles({ name, effects, value, pending, disabled, onSelect }) {
+function EffectTiles({ name, effects, value, pending, disabled, onSelect, showEq = false }) {
   return (
     <ToggleGroup
       type="single"
@@ -267,18 +267,20 @@ function EffectTiles({ name, effects, value, pending, disabled, onSelect }) {
           <span>{effect.label}</span>
         </ToggleGroupItem>
       ))}
-      <ToggleGroupItem
-        value="1"
-        title={EQ.hint}
-        aria-busy={pending === 1 || undefined}
-        className={cn(TILE, 'col-span-3 flex-row justify-start gap-3 px-3 py-2.5')}
-      >
-        <EffectGlyph effect={1} pending={pending === 1} />
-        <span>{EQ.label}</span>
-        <span className="text-[11px] font-normal text-muted-foreground data-[state=on]:text-primary-foreground/70">
-          System audio
-        </span>
-      </ToggleGroupItem>
+      {showEq && (
+        <ToggleGroupItem
+          value="1"
+          title={EQ.hint}
+          aria-busy={pending === 1 || undefined}
+          className={cn(TILE, 'col-span-3 flex-row justify-start gap-3 px-3 py-2.5')}
+        >
+          <EffectGlyph effect={1} pending={pending === 1} />
+          <span>{EQ.label}</span>
+          <span className="text-[11px] font-normal text-muted-foreground data-[state=on]:text-primary-foreground/70">
+            System audio
+          </span>
+        </ToggleGroupItem>
+      )}
     </ToggleGroup>
   );
 }
@@ -642,6 +644,7 @@ function BackLightPanel({ model, busy, connected, actions }) {
           value={mode}
           pending={modePending ? mode : null}
           disabled={!live || !model.ready || !model.canSwitch}
+          showEq={model.eqSupported !== false}
           onSelect={next => {
             setMode(next);
             actions.back.setMode(next);
