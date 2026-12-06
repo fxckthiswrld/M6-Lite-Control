@@ -5,7 +5,10 @@ document.querySelector('aside').id='legacy-navigation';
 const homePanel=document.createElement('section');homePanel.id='home-content';document.querySelector('main').append(homePanel);
 const selectedKeyCard=document.querySelector('.panel-head .selected-switch')?.parentElement;if(selectedKeyCard)selectedKeyCard.style.display='none';
 const sectionToolbar=document.createElement('div');sectionToolbar.id='section-toolbar';$('keyboard').before(sectionToolbar);
-const lightingTabs=document.createElement('div');lightingTabs.id='lighting-tabs';lightingPanel.before(lightingTabs);
+const lightingTabs=document.createElement('div');lightingTabs.id='lighting-tabs';lightingTabs.hidden=true;lightingPanel.before(lightingTabs);
+// The shadcn lighting studio (lighting-studio.jsx) renders here. The legacy
+// form below it stays in the DOM as its model and is never shown.
+const lightingStudio=document.createElement('div');lightingStudio.id='lighting-studio';lightingStudio.hidden=true;lightingPanel.before(lightingStudio);
 const programmingTabs=document.createElement('div');programmingTabs.id='programming-tabs';remapPanel.before(programmingTabs);
 programmingTabs.before(presetPanel);
 const programmingGroups={};
@@ -277,18 +280,18 @@ function navigateUI(page){
  profileBar.hidden=!['range','programming'].includes(page);selectionBar.hidden=page!=='range';
  $('keyboard').hidden=['settings','calibration'].includes(page);keyStateSummary.hidden=page!=='programming';
  const calibrationMap=$('calibration-map');if(calibrationMap)calibrationMap.hidden=page!=='calibration';
- document.querySelector('.key-legend').hidden=page!=='range';lightingTabs.hidden=page!=='lighting';
+ document.querySelector('.key-legend').hidden=page!=='range';lightingStudio.hidden=page!=='lighting';
  programmingTabs.hidden=page!=='programming';
  if(page==='home'&&profile&&!busy)loadProfile(layer);
  if(page==='range'){hePanel.hidden=false;if(profile&&!busy)loadProfile(layer);}
  if(page==='programming'){selectedIds=selectedId?new Set([selectedId]):new Set();refreshSelection();programmingTab(programmingView);if(profile&&!busy)loadProfile(layer);}
- if(page==='lighting'){lightingPanel.hidden=false;lightingBrightness();syncSingleKeyHighlights();}
+ if(page==='lighting'){lightingBrightness();syncSingleKeyHighlights();}
  if(page==='settings'){settingsPanel.hidden=false;deviceSettingsAction();}
  if(page==='calibration'){calibrationPanel.hidden=false;restoreCalibrationState().then(()=>{refreshCalibration(calibrationActive).catch(error=>{if(!calibrationActive)$('calibration-status').textContent=error.message;});});}
  window.dispatchEvent(new CustomEvent('m6-page',{detail:page}));window.scrollTo(0,0);return true;
 }
 function syncSingleKeyHighlights(){const select=$('single-keys');if(!select)return;const ids=new Set([...select.selectedOptions].map(option=>option.value));for(const key of $('keyboard').querySelectorAll('.key'))key.classList.toggle('key-selected',uiPage==='lighting'&&ids.has(key.dataset.id));}
-function lightingTab(tab){if(tab!==currentLightingTab)clearKeyboardSelection();currentLightingTab=tab;if(uiPage==='lighting'&&!busy)discardLightingDraft();for(const [name,nodes] of Object.entries(lightingGroups)){lightingWrappers[name].hidden=name!==tab;for(const node of nodes)node.hidden=name!==tab;}const active=lightingGroups[tab]?.[0];if(active){active.classList.remove('tab-enter');void active.offsetWidth;active.classList.add('tab-enter');}syncSingleKeyHighlights();}
+function lightingTab(tab){if(tab!==currentLightingTab)clearKeyboardSelection();currentLightingTab=tab;document.body.dataset.light=tab;lightingPreview=null;if(uiPage==='lighting'&&!busy)discardLightingDraft();for(const [name,nodes] of Object.entries(lightingGroups)){lightingWrappers[name].hidden=name!==tab;for(const node of nodes)node.hidden=name!==tab;}const active=lightingGroups[tab]?.[0];if(active){active.classList.remove('tab-enter');void active.offsetWidth;active.classList.add('tab-enter');}syncSingleKeyHighlights();}
 $('single-keys').addEventListener('change',syncSingleKeyHighlights);
 for(const panel of [remapPanel,advancedPanel])panel.querySelector('[data-action="programming-back"]').onclick=()=>navigateUI('home');
 // Keyboard selection also targets Programming and Single Light controls.
@@ -324,10 +327,79 @@ document.addEventListener('pointerdown',event=>{
  if(typeof uiPage!=='undefined'&&uiPage==='lighting')return;
  clearKeyboardSelection();
 });
-window.m6UI={navigate:navigateUI,lightingTab,programmingTab,refresh:async()=>{if(busy)return;await loadProfile(layer);const page=document.body.dataset.page;if(page==='lighting')lightingBrightness().catch(()=>{});else if(page==='settings')deviceSettingsAction();else if(page==='calibration')refreshCalibration(true).catch(()=>{});},snapshot:()=>({busy,connected:!!profile,layer,selectedLabel:profile?.layout.find(k=>k.id===selectedId)?.label||'Select a key',page:uiPage,back:lightingState,under:underLightState,single:singleState,brightness:lightingSavedBrightness,eq:eqLighting.isActive()})};
+// ---- Lighting studio --------------------------------------------------------
+// The React studio (lighting-studio.jsx) is a view of the legacy form above:
+// renderer.js keeps every verified device write and keeps reading its own
+// inputs. The studio mirrors that state and drives the same inputs through the
+// same auto-apply listeners, so there is exactly one path to the keyboard.
+let lightingPreview=null;
+const lightingStatus={back:{text:'',at:0},under:{text:'',at:0},single:{text:'',at:0}};
+for(const [layer,id] of [['back','lighting-status'],['back','lighting-mode-status'],['under','underlight-status'],['single','single-status']]){
+ const node=$(id),read=()=>{const text=node.textContent.trim();if(text!==lightingStatus[layer].text)lightingStatus[layer]={text,at:performance.now()};};
+ new MutationObserver(read).observe(node,{childList:true,subtree:true,characterData:true});read();
+}
+// Placeholder lines that are not the result of an action stay out of the footer.
+const lightingStatusNoise=/^(Read Back Light brightness from the keyboard\.|Refresh to read Normal Sync status\.|Effect read from keyboard\. Refresh to read Normal Sync status\.)$/;
+const latestStatus=layer=>lightingStatusNoise.test(lightingStatus[layer].text)?'':lightingStatus[layer].text;
+const percentInRange=(value,min,max)=>Number.isFinite(value)&&max>min?Math.round((value-min)*100/(max-min)):null;
+const singleSelection=()=>Array.from($('single-keys').selectedOptions,o=>o.value);
+function lightingSnapshot(){
+ const back=lightingState,under=underLightState,single=singleState,eq=eqLighting.isActive(),tab=currentLightingTab,selected=singleSelection();
+ const keys=single?single.keys.filter(k=>selected.includes(k.id)):[],first=keys[0];
+ return {busy,connected:!!profile,tab,eq,
+  back:{ready:lightingModeReady,brightnessReady:lightingBrightnessReady,mode:eq?1:back?.mode??null,enabled:!!back?.enabled,canSwitch:!!back?.canSwitch,canEditColor:!!back?.canEditColor,canEditSpeed:!!back?.canEditSpeed,canEditDirection:!!back?.canEditDirection,canEditEnabled:!!back?.canEditEnabled,supportsCustomRgb:!!back?.supportsCustomRgb,customRgb:!!back?.customRgb,color:tab==='back'&&lightingPreview?lightingPreview:back?.color||'#FFFFFF',speed:back?percentInRange(back.speed,back.speedMinimum,back.speedMaximum):null,reverse:!!back?.reverse,brightness:lightingSavedBrightness===null?null:Math.round(lightingSavedBrightness*100/255),status:latestStatus('back')},
+  under:{ready:underLightReady,independent:underLightReady&&under?.sync===0,mode:under?.mode??null,enabled:!!under?.enabled,canSwitch:!!under?.canSwitch,canEditColor:!!under?.canEditColor,canEditSpeed:!!under?.canEditSpeed,canEditEnabled:!!under?.canEditEnabled,canEditSync:!!under?.canEditSync,supportsCustomRgb:!!under?.supportsCustomRgb,customRgb:!!under?.customRgb,sync:under?.sync===1,color:tab==='under'&&lightingPreview?lightingPreview:under?.color||'#FFFFFF',speed:under?percentInRange(under.speed,under.speedMinimum,under.speedMaximum):null,brightness:under?Math.round(under.brightness*100/255):null,status:latestStatus('under')},
+  single:{ready:singleReady,enabled:!!single?.enabled,canEditEnabled:!!single?.canEnable,selected,keys:keys.map(k=>({id:k.id,label:k.label})),first:first?{id:first.id,enabled:first.enabled,color:tab==='single'&&lightingPreview?lightingPreview:first.color,brightness:Math.round(first.brightness*100/255)}:null,mixed:keys.some(k=>k.enabled!==first.enabled||k.color!==first.color||k.brightness!==first.brightness),status:latestStatus('single')}};
+}
+// The keyboard preview lights the selected keys in the color being picked.
+function keyboardSingle(){
+ if(!singleState)return null;
+ if(currentLightingTab!=='single'||!lightingPreview)return singleState;
+ const selected=new Set(singleSelection());
+ return {enabled:singleState.enabled,preview:true,keys:singleState.keys.map(k=>selected.has(k.id)?{...k,enabled:true,color:lightingPreview}:k)};
+}
+const soon=(action,delay=80)=>autoApply(action,delay)();
+const setRange=(id,value)=>{const input=$(id);input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));};
+const setChecked=(id,checked)=>{const input=$(id);input.checked=!!checked;input.dispatchEvent(new Event('change',{bubbles:true}));};
+// Color, speed and direction are only accepted for the effect the keyboard is
+// on, so a draft left by a refused effect change is dropped before the edit.
+const syncBackMode=()=>{if(lightingState?.canSwitch)$('lighting-mode').value=String(lightingState.mode);};
+const syncUnderMode=()=>{if(underLightReady)$('underlight-mode').value=String(underLightState.mode);};
+const lightingActions={
+ refresh:()=>{if(!busy&&!$('lighting-read').disabled)$('lighting-read').click();},
+ discard:()=>discardLightingDraft(),
+ preview:hex=>{lightingPreview=/^#[0-9a-f]{6}$/i.test(hex||'')?hex.toUpperCase():null;window.dispatchEvent(new CustomEvent('m6-preview'));},
+ back:{
+  setPower:on=>{if(!busy){$('backlight-enabled').checked=!!on;$('backlight-enabled-apply').click();}},
+  setMode:mode=>{if(!busy){$('lighting-mode').value=String(mode);$('lighting-mode').dispatchEvent(new Event('change'));}},
+  setCustomRgb:on=>setChecked('lighting-custom-rgb',on),
+  setColor:(hex,custom)=>{if(busy)return;syncBackMode();if(custom&&lightingState?.supportsCustomRgb&&!$('lighting-custom-rgb').checked)$('lighting-custom-rgb').checked=true;$('lighting-color').value=hex;soon(()=>$('lighting-color-apply').click());updateLightingControls();},
+  setBrightness:percent=>setRange('lighting-brightness',percent),
+  setSpeed:percent=>setRange('lighting-speed',percentToSpeed(percent,lightingState?.speedMinimum,lightingState?.speedMaximum)),
+  setReverse:on=>setChecked('lighting-reverse',on)
+ },
+ under:{
+  setPower:on=>{if(!busy){$('underlight-enabled').checked=!!on;$('underlight-enabled-apply').click();}},
+  setSync:on=>{if(!busy){$('underlight-sync').checked=!!on;$('underlight-sync-apply').click();}},
+  setMode:mode=>{if(!busy){$('underlight-mode').value=String(mode);$('underlight-mode').dispatchEvent(new Event('change'));}},
+  setCustomRgb:on=>setChecked('underlight-custom-rgb',on),
+  setColor:(hex,custom)=>{if(busy)return;syncUnderMode();if(custom&&underLightState?.supportsCustomRgb&&!$('underlight-custom-rgb').checked)$('underlight-custom-rgb').checked=true;$('underlight-color').value=hex;soon(()=>$('underlight-color-apply').click());updateLightingControls();},
+  setBrightness:percent=>setRange('underlight-brightness',percent),
+  setSpeed:percent=>setRange('underlight-speed',percent)
+ },
+ single:{
+  setPower:on=>{if(!busy){$('single-active').checked=!!on;$('single-active-apply').click();}},
+  setColor:hex=>{if(busy)return;$('single-color').value=hex;soon(()=>singleAction('color',hex));},
+  setBrightness:percent=>{if(busy)return;setSingleBrightnessValue(Math.round(percent));$('single-brightness').dispatchEvent(new Event('input',{bubbles:true}));soon(()=>$('single-brightness-apply').click(),250);},
+  turnOff:()=>{if(!busy)$('single-disable').click();},
+  selectAll:()=>{if(busy||!profile)return;$('select-all-keys').click();syncSingleKeyHighlights();},
+  clear:()=>clearKeyboardSelection()
+ }
+};
+window.m6UI={navigate:navigateUI,lightingTab,programmingTab,lighting:{snapshot:lightingSnapshot,actions:lightingActions},refresh:async()=>{if(busy)return;await loadProfile(layer);const page=document.body.dataset.page;if(page==='lighting')lightingBrightness().catch(()=>{});else if(page==='settings')deviceSettingsAction();else if(page==='calibration')refreshCalibration(true).catch(()=>{});},snapshot:()=>{const lighting=lightingSnapshot();return {busy,connected:!!profile,layer,selectedLabel:profile?.layout.find(k=>k.id===selectedId)?.label||'Select a key',page:uiPage,back:lighting.back,under:lighting.under,single:keyboardSingle(),brightness:lightingSavedBrightness,eq:lighting.eq,lighting};}};
 navigateUI('home');
 // Initial reads can be in flight when the shell mounts.
-document.body.dataset.page='home';homePanel.hidden=false;hePanel.hidden=true;presetPanel.hidden=true;programmingLayout.hidden=true;selectionBar.hidden=true;profileBar.hidden=true;lightingTabs.hidden=true;keyStateSummary.hidden=true;document.querySelector('.key-legend').hidden=true;
+document.body.dataset.page='home';homePanel.hidden=false;hePanel.hidden=true;presetPanel.hidden=true;programmingLayout.hidden=true;selectionBar.hidden=true;profileBar.hidden=true;lightingTabs.hidden=true;lightingStudio.hidden=true;keyStateSummary.hidden=true;document.querySelector('.key-legend').hidden=true;
 lightingTab('back');
 programmingTabs.hidden=true;programmingTab('Remap');
 

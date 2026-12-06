@@ -1,0 +1,212 @@
+/* ==========================================================================
+   Lighting studio — shadcn/ui on Tailwind
+   Source for ui.studio.css. build-ui.cjs compiles this file without cascade
+   layers and index.html loads the result after ui-theme.css, so the shadcn
+   utilities outrank the element rules in style.css / ui.css (button, h3, …)
+   that were written before Tailwind was added here.
+   The colors come from the semantic tokens in ui-theme.css; only LED
+   previews, the picker and the effect glyphs carry real color.
+   ========================================================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --------------------------------------------------- scoped preflight ----- */
+/* Tailwind's own preflight stays off for the whole app (see tailwind.config.cjs),
+   so the reset shadcn expects is applied to the studio subtree only. :where()
+   keeps every rule at element specificity: later than the legacy element rules,
+   weaker than any utility class. .studio-portal marks content Radix renders
+   at the end of <body>, outside the studio container. */
+
+:where(#lighting-studio, .studio-portal) :is(*, ::before, ::after) {
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--border);
+}
+
+:where(#lighting-studio, .studio-portal) :is(button, input, select, textarea) {
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  background-image: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+
+:where(#lighting-studio, .studio-portal) :is(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  margin: 0;
+}
+
+:where(#lighting-studio, .studio-portal) :is(p, figure, blockquote, dl, dd, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(#lighting-studio, .studio-portal) :is(ul, ol) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+:where(#lighting-studio, .studio-portal) :is(img, svg, video, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+
+:where(#lighting-studio, .studio-portal) :is(input::placeholder, textarea::placeholder) {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+:where(#lighting-studio, .studio-portal) input[type='number']::-webkit-inner-spin-button,
+:where(#lighting-studio, .studio-portal) input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+:where(#lighting-studio, .studio-portal) input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ------------------------------------------------------ effect glyphs ----- */
+/* Five bars stand for the LEDs of the keyboard. Each effect gets its own
+   motion so the tiles explain the effect without a paragraph. The motion runs
+   on hover, on keyboard focus and on the effect that is currently applied. */
+
+.effect-glyph {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  flex: none;
+}
+
+.effect-glyph i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.28;
+  transform-origin: bottom;
+}
+
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph i {
+  opacity: 1;
+}
+
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='1'] i {
+  animation: glyph-eq 0.7s ease-in-out infinite alternate;
+}
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='3'] i {
+  animation: glyph-breath 2.4s ease-in-out infinite;
+}
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='4'] i {
+  background: hsl(calc(var(--i) * 72) 95% 60%);
+  animation: glyph-gradient 3.6s linear infinite;
+}
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='5'] i {
+  animation: glyph-stream 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.15s);
+}
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='6'] i {
+  animation: glyph-twinkle ease-in-out infinite;
+}
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='6'] i:nth-child(1) { animation-duration: 1.3s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='6'] i:nth-child(2) { animation-duration: 2.1s; animation-delay: -0.6s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='6'] i:nth-child(3) { animation-duration: 1.7s; animation-delay: -1.1s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='6'] i:nth-child(4) { animation-duration: 2.5s; animation-delay: -0.3s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='6'] i:nth-child(5) { animation-duration: 1.5s; animation-delay: -0.9s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='7'] i {
+  animation: glyph-roll 1.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.14s);
+}
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='1'] i:nth-child(2) { animation-duration: 0.5s; animation-delay: -0.2s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='1'] i:nth-child(3) { animation-duration: 0.9s; animation-delay: -0.5s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='1'] i:nth-child(4) { animation-duration: 0.45s; animation-delay: -0.1s; }
+.studio-tile:is(:hover, :focus-visible, [data-state='on']) .effect-glyph[data-effect='1'] i:nth-child(5) { animation-duration: 0.65s; animation-delay: -0.35s; }
+
+@keyframes glyph-breath {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+@keyframes glyph-stream {
+  0% { opacity: 0.18; }
+  12% { opacity: 1; }
+  32% { opacity: 0.18; }
+  100% { opacity: 0.18; }
+}
+@keyframes glyph-gradient {
+  to { filter: hue-rotate(360deg); }
+}
+@keyframes glyph-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes glyph-roll {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.3; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes glyph-eq {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+
+/* --------------------------------------------------------- color picker --- */
+
+.color-area {
+  position: relative;
+  border-radius: var(--r-md);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background-image:
+    linear-gradient(to top, #000, rgb(0 0 0 / 0)),
+    linear-gradient(to right, #fff, rgb(255 255 255 / 0));
+}
+.color-area:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.color-area[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.color-area-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hue-track {
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.hue-range {
+  background: transparent;
+}
+
+.color-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .effect-glyph i {
+    animation: none !important;
+  }
+}

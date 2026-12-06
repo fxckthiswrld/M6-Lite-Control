@@ -681,7 +681,8 @@ async function profileFile(importing){
 $('export-he').onclick=()=>profileFile(false);$('import-he').onclick=()=>profileFile(true);
 function setBusy(value) {
   busy=value;
-  document.querySelectorAll('main button, main input, main select').forEach(el=>{el.disabled=value;});
+  // The React lighting studio keeps the disabled state of its own controls.
+  document.querySelectorAll('main button, main input, main select').forEach(el=>{if(!el.closest('#lighting-studio'))el.disabled=value;});
   updateLightingControls();
   $('save').disabled=value||!profile;
   for(const id of ['select-multiple','select-all-keys','select-one-key'])$(id).disabled=value||!profile;
@@ -717,6 +718,7 @@ function setBusy(value) {
   updateSelectedCalibrationButton();
   updateProgrammingIndicators();updateKeyValues();
   if(!value&&document.body.dataset.page==='programming'&&typeof syncProgrammingSelection==='function')syncProgrammingSelection();
+  window.dispatchEvent(new CustomEvent('m6-busy',{detail:value}));
 }
 function showSelected() {
   const physical=profile?.layout.find(k=>k.id===selectedId);
