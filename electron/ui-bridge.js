@@ -674,6 +674,10 @@ function programmingSnapshot(){
 // the old form applies on change.
 const put=(id,value)=>{const el=$(id);if(el)el.value=String(value);};
 const press=id=>{const el=$(id);if(el&&!el.disabled)el.click();};
+// Buttons whose disabled state only setBusy() owns (pair, DKS, presets, reset)
+// start out disabled until the first successful read enables them. Their
+// handlers check busy and programming themselves, so enable and press.
+const pressForce=id=>{const el=$(id);if(el&&!busy&&programming){el.disabled=false;el.click();}};
 const progActions={
  remapKey:(source,target)=>{if(busy)return;put('remap-source',source);put('remap-target',target);updateRemapState();press('remap-apply');},
  remapMouse:(source,button)=>{if(busy)return;put('remap-source',source);put('modify-source',source);put('remap-target',source);updateRemapState();updateModifyState();put('modify-type',1);for(const id of ['modify-button','modify-x','modify-y','modify-wheel','modify-mode','modify-interval'])put(id,0);put('modify-button',button);press('modify-apply');},
@@ -682,17 +686,17 @@ const progActions={
  media:(source,action)=>{if(busy)return;put('media-source',source);updateMediaState();put('media-action',action);press('media-apply');},
  mediaStandard:source=>{if(busy)return;put('media-source',source);updateMediaState();press('media-standard');},
  hotkey:(source,on)=>{if(busy)return;put('hotkey-source',source);updateHotKey();$('hotkey-toggle').checked=!!on;press('hotkey-apply');},
- dks:(source,target,interval)=>{if(busy)return;put('dks-source',source);showDksState();put('dks-target',target);put('dks-interval',interval);press('dks-apply');},
- dksDisable:source=>{if(busy)return;put('dks-source',source);showDksState();press('dks-disable');},
- dksAll:(target,interval)=>{if(busy)return;put('dks-target',target);put('dks-interval',interval);press('dks-preview-all');},
- pair:(first,second,mode)=>{if(busy)return;put('pair-first',first);put('pair-second',second);put('pair-mode',mode);press('pair-apply');},
- pairDisable:(first,second)=>{if(busy)return;put('pair-first',first);put('pair-second',second);press('pair-disable');},
+ dks:(source,target,interval)=>{if(busy)return;put('dks-source',source);showDksState();put('dks-target',target);put('dks-interval',interval);pressForce('dks-apply');},
+ dksDisable:source=>{if(busy)return;put('dks-source',source);showDksState();pressForce('dks-disable');},
+ dksAll:(target,interval)=>{if(busy)return;put('dks-target',target);put('dks-interval',interval);pressForce('dks-preview-all');},
+ pair:(first,second,mode)=>{if(busy)return;put('pair-first',first);put('pair-second',second);put('pair-mode',mode);pressForce('pair-apply');},
+ pairDisable:(first,second)=>{if(busy)return;put('pair-first',first);put('pair-second',second);pressForce('pair-disable');},
  keyEnabled:(source,enabled)=>{if(busy)return;put('remap-source',source);updateRemapState();$('key-enabled').checked=!!enabled;press('key-enabled-apply');},
- resetKey:source=>{if(busy)return;put('remap-source',source);press('programming-reset');},
+ resetKey:source=>{if(busy)return;put('remap-source',source);pressForce('programming-reset');},
  preset:{
-  wasd:on=>press(on?'dks-wasd':'dks-wasd-disable'),
-  snap:on=>press(on?'snap-ad':'snap-ad-disable'),
-  off:()=>press('preset-off')
+  wasd:on=>pressForce(on?'dks-wasd':'dks-wasd-disable'),
+  snap:on=>pressForce(on?'snap-ad':'snap-ad-disable'),
+  off:()=>pressForce('preset-off')
  },
  // Instant Release depends on the travel of its keys, which is set on Key Range.
  editTravel:ids=>{
