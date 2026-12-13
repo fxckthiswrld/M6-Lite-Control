@@ -353,16 +353,17 @@ $('modify-source').onchange=updateModifyState;
 function fillMedia(){if(!profile||!programming)return;const select=$('media-source'),previous=select.value||selectedId;select.replaceChildren();for(const key of profile.layout){const option=document.createElement('option');option.value=key.id;option.textContent=`${key.label||'Space'} (${key.row+1}:${key.col+1})`;select.appendChild(option);}select.value=previous;updateMediaState();}
 function fillLayer(){if(!profile||!programming)return;const select=$('layer-source'),previous=select.value||selectedId;select.replaceChildren();for(const key of profile.layout){const option=document.createElement('option');option.value=key.id;option.textContent=`${key.label||'Space'} (${key.row+1}:${key.col+1})`;select.appendChild(option);}select.value=previous;updateLayerState();}
 function standardReturnReason(key){
- if(!key)return 'Read the selected key first.';
- if(![2,3].includes(key.mode))return 'Available for Media and FN assignments.';
+ if(!key)return '';
+ if(![2,3].includes(key.mode))return 'not-media-fn';
  const m=key.modify;
  if(!m||m.type!==0||m.row!==key.row+1||m.col!==key.col||m.mode!==0||m.interval!==0)return 'Return for this saved keyboard action is in development.';
  if((key.mode===2&&key.layer?.layer!==255)||(key.mode===3&&(key.media?.index!==1||key.media?.data!==0)))return 'Return with these saved assignments is in development.';
  return '';
 }
 function updateStandardReturn(name,key){
- const reason=standardReturnReason(key),button=$(name+'-standard');button.disabled=busy||!!reason;button.title=reason||'Restore the standard keyboard action.';
- $(name+'-standard-note').textContent=reason;
+ const reason=standardReturnReason(key),button=$(name+'-standard');button.disabled=busy||!!reason;button.title=reason==='not-media-fn'?'':'Restore the standard keyboard action.';
+ // The "not media/fn" case only disables the button; it is not a user-facing note.
+ $(name+'-standard-note').textContent=reason==='not-media-fn'||reason.startsWith('Return is')?'':reason;
 }
 function updateLayerState(){if(!programming)return;const [row,col]=$('layer-source').value.split(':').map(Number),key=programming.keys.find(k=>k.row===row&&k.col===col);if(!key)return;$('layer-current').textContent=`Current mode: ${key.mode===0?'Standard':key.mode===3?'Layer':'Mode '+key.mode}. Assigned layer: ${[0,1,2].includes(key.layer?.layer)?'FN'+(key.layer.layer+1):'None'}.`;$('layer-target').value=String([0,1,2].includes(key.layer?.layer)?key.layer.layer:0);$('layer-apply').disabled=busy||![0,3].includes(key.mode);updateStandardReturn('layer',key);}
 $('layer-source').onchange=updateLayerState;$('layer-apply').onclick=async()=>{if(busy||!programming)return;setBusy(true);$('layer-status').textContent='Applying and verifying Layer assignment...';try{const reply=await window.keyboard.setLayerAssignment({layer,id:$('layer-source').value,targetLayer:Number($('layer-target').value)});if(!reply.ok)throw new Error(reply.error);programming=reply.result;fillLayer();$('layer-status').textContent='Layer assignment applied and verified by readback.';}catch(e){$('layer-status').textContent=e.message;}finally{setBusy(false);updateLayerState();}};
@@ -681,8 +682,8 @@ async function profileFile(importing){
 $('export-he').onclick=()=>profileFile(false);$('import-he').onclick=()=>profileFile(true);
 function setBusy(value) {
   busy=value;
-  // The React lighting studio keeps the disabled state of its own controls.
-  document.querySelectorAll('main button, main input, main select').forEach(el=>{if(!el.closest('#lighting-studio'))el.disabled=value;});
+  // The React lighting, Key Range and Programming studios keep the disabled state of their own controls.
+  document.querySelectorAll('main button, main input, main select').forEach(el=>{if(!el.closest('#lighting-studio,#range-studio,#range-rail,#range-top,#programming-studio'))el.disabled=value;});
   updateLightingControls();
   $('save').disabled=value||!profile;
   for(const id of ['select-multiple','select-all-keys','select-one-key'])$(id).disabled=value||!profile;
@@ -745,11 +746,26 @@ function programmingBadge(assignment){
  const labelFor=id=>profile?.layout.find(k=>k.id===id)?.label||id;
  if(assignment.mode===5)return {text:'SNAP',kind:'snap'};
  if(assignment.mode===6)return {text:'SOCD',kind:'snap'};
- if(assignment.mode===4){const d=assignment.dks||{};if(d.type===1)return {text:'DKS-MOUSE',kind:'dks'};const target=d.row>0?profile?.layout.find(k=>k.row===d.row-1&&k.col===d.col):null;return {text:target?`DKS->${target.label||target.id}`:'DKS',kind:'dks'};}
+ if(assignment.mode===4){
+  const d=assignment.dks||{};
+  if(d.type===1)return {text:'DKS-MOUSE',kind:'dks'};
+  const target=d.row>0?profile?.layout.find(k=>k.row===d.row-1&&k.col===d.col):null;
+  return {text:target?`DKS→${target.label||target.id}`:'DKS',kind:'dks'};
+ }
  if(assignment.mode===3)return {text:[0,1,2].includes(assignment.layer?.layer)?`FN${assignment.layer.layer+1}`:'FN',kind:'fn'};
- if(assignment.mode===2)return {text:'MEDIA',kind:'media'};
- if(assignment.mode===0&&assignment.modify?.type===0&&assignment.modify.row>=1&&(assignment.modify.row!==assignment.row+1||assignment.modify.col!==assignment.col)){
-  const id=`${assignment.modify.row-1}:${assignment.modify.col}`;return {text:`->${labelFor(id)}`,kind:'remap'};
+ if(assignment.mode===2){
+  // Media keys show the bound action, not just "MEDIA".
+  const action=window.keyboard?.mediaActions?.find(a=>a.index===assignment.media?.index&&a.data===assignment.media?.data);
+  return {text:action?.label||'MEDIA',kind:'media'};
+ }
+ if(assignment.mode===0){
+  const m=assignment.modify||{};
+  // A mouse-modifier binding is a real assignment and must read on the map.
+  if(m.type===1)return {text:'MOUSE',kind:'mouse'};
+  if(m.mode===2)return {text:'HOTKEY',kind:'hotkey'};
+  if(m.row>=1&&(m.row!==assignment.row+1||m.col!==assignment.col)){
+   const id=`${m.row-1}:${m.col}`;return {text:`→${labelFor(id)}`,kind:'remap'};
+  }
  }
  return null;
 }
@@ -849,11 +865,11 @@ async function loadProfile(nextLayer=layer) {
   if(programmed.ok){programming=programmed.result;showPairState();showDksState();fillRemap();fillLayer();fillMedia();fillModify();}
     else $('pair-status').textContent=programmed.error;
     [...profileBar.children].forEach((b,i)=>b.classList.toggle('active',i===layer));
-    document.querySelector('.online').textContent='Connected - device data loaded';
+    const online=document.querySelector('.online');if(online)online.textContent='Connected - device data loaded';
     $('status').textContent=`M${layer+1} read from keyboard. Select a switch to edit.`;
   } catch(error) {
     profile=null;programming=null;
-    document.querySelector('.online').textContent='Device read unavailable';
+    const online=document.querySelector('.online');if(online)online.textContent='Device read unavailable';
     $('status').textContent=error.message;
   } finally {setBusy(false);}
 }

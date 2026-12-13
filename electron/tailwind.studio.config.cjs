@@ -1,6 +1,8 @@
 const animate = require('tailwindcss-animate');
 
-// Tailwind entry for the shadcn lighting studio (components/ui, lighting-studio.jsx).
+// Tailwind entry for the shadcn studios (components/ui, lighting-studio.jsx,
+// range-studio.jsx, programming-studio.jsx and the blocks they share in
+// studio-kit.jsx).
 // It is compiled by build-ui.cjs without cascade layers and loaded after the
 // hand-written stylesheets, so its utilities outrank the element rules that
 // predate Tailwind in this project. The app-wide styles keep using
@@ -18,7 +20,7 @@ const pair = name => ({ DEFAULT: token(name), foreground: token(`${name}-foregro
 
 module.exports = {
   darkMode: 'class',
-  content: ['./components/ui/**/*.{js,jsx}', './lighting-studio.jsx'],
+  content: ['./components/ui/**/*.{js,jsx}', './lighting-studio.jsx', './range-studio.jsx', './programming-studio.jsx', './studio-kit.jsx'],
   theme: {
     extend: {
       fontFamily: {

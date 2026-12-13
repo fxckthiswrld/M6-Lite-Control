@@ -1,0 +1,1835 @@
+/* ==========================================================================
+   M6 Lite Control — page composition (shadcn/ui anatomy)
+   Presentation layer for the pages that still carry the pre-shadcn markup:
+   Key Range (Hall Effect), Programming and Calibration.
+
+   The reference is the Lighting Effect studio (lighting-studio.jsx +
+   ui.studio.css). This sheet reproduces the same component anatomy on the
+   existing DOM and the semantic tokens in ui-theme.css, so every page reads as
+   one system without touching a single device handler.
+
+   Component spec reproduced here (https://ui.shadcn.com/docs/components/*):
+     Card        rounded-xl, bg-card, ring-1 ring-foreground/10, one --card-spacing
+     CardHeader  px-(--card-spacing), grid gap-1, action pinned top-right
+     CardTitle   text-base font-medium
+     CardDesc    text-sm text-muted-foreground
+     CardContent px-(--card-spacing)
+     CardFooter  border-t bg-muted/50, rounded-b-xl
+     TabsList    inline-flex bg-muted, rounded-md, p-1
+     TabsTrigger rounded-sm, data-active = bg-background text-foreground shadow-sm
+     ToggleGroup grid gap-2; item rounded-lg border, data-on = bg-primary
+     Slider      h-1.5 track, bg-primary range, 16px thumb
+     Switch      36x20 track, 16px thumb, checked = bg-primary
+     Input       h-9, border-input, bg-background, rounded-md, focus ring
+     Button      default = bg-primary, outline = border-input, ghost
+   ========================================================================== */
+
+/* --------------------------------------------------------------- tokens --- */
+body[data-page="range"],
+body[data-page="programming"],
+body[data-page="calibration"],
+body[data-page="home"] {
+  --card-spacing: 20px;
+}
+
+/* `hidden` must win over the layout rules below, which set display on the same
+   elements (labels, inputs, buttons) and would otherwise reveal them. These
+   selectors are specific enough to beat the element rules further down. */
+body[data-page="range"] [hidden],
+body[data-page="programming"] [hidden],
+body[data-page="calibration"] [hidden] {
+  display: none !important;
+}
+body[data-page="programming"] .controls > label[hidden],
+body[data-page="programming"] .controls[hidden],
+body[data-page="programming"] .programming-card > label[hidden],
+body[data-page="programming"] .programming-card > p[hidden],
+body[data-page="programming"] .programming-card > .actions[hidden],
+body[data-page="programming"] .controls > label[style*="display: none"],
+body[data-page="programming"] .controls > label[style*="display:none"] {
+  display: none !important;
+}
+
+/* ---- one 1120px content column per page ---- */
+/* The board is capped at 1120px and centred; every card below it follows the
+   same column so all pages share the Lighting page's geometry. */
+
+body[data-page="range"] .panel,
+body[data-page="range"] .range-toolbar,
+body[data-page="programming"] #programming-layout,
+body[data-page="calibration"] .calibration-panel,
+body[data-page="home"] .shortcut-panel {
+  width: 100%;
+  max-width: 1120px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+body[data-page="range"] #keyboard {
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+body[data-page="range"] .panel,
+body[data-page="programming"] .programming-card,
+body[data-page="programming"] .programming-help-card,
+body[data-page="programming"] .programming-off-card,
+body[data-page="programming"] .preset-panel,
+body[data-page="calibration"] .calibration-panel {
+  position: relative;
+  min-width: 0;
+  background: var(--card) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 1.6) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  background-image: none !important;
+  color: var(--card-foreground);
+}
+
+body[data-page="range"] .panel,
+body[data-page="programming"] .programming-help-card,
+body[data-page="programming"] .programming-off-card,
+body[data-page="calibration"] .calibration-panel {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------ card header -- */
+body[data-page="range"] .panel-head,
+body[data-page="calibration"] .calibration-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  min-height: 60px;
+  margin: 0 !important;
+  padding: 12px var(--card-spacing) !important;
+  border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+/* The selected-key chip is hidden by the bridge; its wrapper must not reserve
+   space. The mode control then becomes the whole header row. */
+body[data-page="range"] .panel-head > div:first-child {
+  display: none !important;
+}
+body[data-page="range"] .panel-head > .mode-control {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+body[data-page="range"] .panel-head > .mode-control > small {
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+}
+
+/* Section eyebrows that predate shadcn become muted caps in the header. */
+body[data-page="range"] .panel-head > div > small {
+  display: block;
+  margin: 0 0 6px !important;
+  color: var(--muted-foreground) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------- selected key chip -- */
+/* The old stacked switch card becomes one horizontal key chip. */
+body[data-page="range"] .selected-switch {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+}
+body[data-page="range"] .selected-switch h2 {
+  order: -1;
+  margin: 0 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  color: var(--card-foreground) !important;
+}
+body[data-page="range"] .selected-switch .release-value,
+body[data-page="range"] .selected-switch .trigger-value {
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  color: var(--muted-foreground) !important;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- tabs ------ */
+body[data-page="range"] .mode-switch,
+body[data-page="programming"] .programming-group-bar {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  margin: 0 !important;
+  background: var(--muted) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  box-shadow: none !important;
+}
+body[data-page="range"] .mode-switch {
+  flex-wrap: nowrap;
+}
+body[data-page="range"] .mode-switch button {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 0.55) !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--muted-foreground) !important;
+  font-family: inherit !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+body[data-page="range"] .mode-switch button:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: color-mix(in oklch, var(--foreground) 6%, transparent) !important;
+  color: var(--foreground) !important;
+  transform: none !important;
+}
+body[data-page="range"] .mode-switch button[aria-pressed="true"] {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 2px oklch(0 0 0 / 35%) !important;
+}
+/* The Apply button that lives inside the segmented control is a normal button. */
+body[data-page="range"] .mode-switch #apply-he {
+  margin-left: 6px !important;
+}
+
+/* ------------------------------------------------------------- card body --- */
+body[data-page="range"] #mechanical-fields,
+body[data-page="range"] #rt-fields {
+  margin: 0 !important;
+  padding: var(--card-spacing) !important;
+  border: 0 !important;
+  border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  background: transparent !important;
+}
+body[data-page="range"] #mechanical-fields > h3,
+body[data-page="range"] #rt-fields > h3 {
+  margin: 0 0 4px !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: var(--card-foreground) !important;
+}
+/* Legacy instructional paragraph under the section title is dropped. */
+body[data-page="range"] #mechanical-fields > p {
+  display: none !important;
+}
+
+body[data-page="range"] .controls {
+  display: grid !important;
+  gap: 12px !important;
+  margin: 16px 0 0 !important;
+}
+body[data-page="range"] #mechanical-fields .controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+body[data-page="range"] #rt-fields .controls {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+body[data-page="range"] .controls label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------------- input --- */
+body[data-page="range"] .controls input[type="number"] {
+  appearance: textfield !important;
+  -moz-appearance: textfield !important;
+  width: 100% !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  background: var(--background) !important;
+  border: 1px solid var(--input) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums;
+  box-shadow: none !important;
+  outline: 0 !important;
+  transition: box-shadow 0.14s ease, border-color 0.14s ease;
+}
+body[data-page="range"] .controls input[type="number"]:focus-visible {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 2px var(--ring) !important;
+}
+body[data-page="range"] .controls input[type="number"]:disabled {
+  opacity: 0.5 !important;
+}
+body[data-page="range"] .controls input[type="number"]::-webkit-inner-spin-button,
+body[data-page="range"] .controls input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* -------------------------------------------------------------- card foot -- */
+body[data-page="range"] .panel > .actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin: 0 !important;
+  padding: 12px var(--card-spacing) !important;
+  background: color-mix(in oklch, var(--muted) 55%, transparent) !important;
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="range"] .panel > .actions #status {
+  flex-basis: auto;
+  margin-left: auto;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.4;
+}
+/* Export / import HE JSON: quiet secondary actions on their own row. */
+body[data-page="range"] .panel > .actions + .actions {
+  background: transparent !important;
+}
+body[data-page="range"] .panel > .actions + .actions > span {
+  display: none !important;
+}
+
+/* Hidden controls stay hidden even though the rules above set display for the
+   same elements (a button, label or action row in one of these cards). */
+body[data-page="range"] .panel button[hidden],
+body[data-page="range"] .panel button[style*="display: none"],
+body[data-page="range"] .panel button[style*="display:none"],
+body[data-page="programming"] .programming-card button[hidden],
+body[data-page="programming"] .programming-card button[style*="display: none"],
+body[data-page="programming"] .programming-card button[style*="display:none"],
+body[data-page="programming"] .programming-off-card button[hidden],
+body[data-page="programming"] .programming-off-card .actions[hidden],
+body[data-page="programming"] .programming-card > label[hidden],
+body[data-page="programming"] .programming-card > label[style*="display: none"],
+body[data-page="programming"] .programming-card > label[style*="display:none"],
+body[data-page="calibration"] .calibration-panel button[hidden],
+body[data-page="calibration"] .calibration-panel button[style*="display: none"] {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------- buttons ----- */
+/* Controls that draw their own surface (key caps, icon tiles, assignment wells)
+   are excluded, exactly as ui-theme.css excludes them. `:not([hidden])` keeps
+   the generic fill off controls the app hides (e.g. the inline Apply buttons). */
+body[data-page="range"] .panel button:not([hidden]):not(.key-library-button):not(.media-icon-button):not(.mouse-key-button),
+body[data-page="programming"] .programming-card button:not([hidden]):not(.key-library-button):not(.media-icon-button):not(.mouse-key-button):not(.programming-icon-option):not(.programming-slot),
+body[data-page="programming"] .programming-off-card button:not([hidden]),
+body[data-page="programming"] .programming-help-card button:not([hidden]),
+body[data-page="calibration"] .calibration-panel button:not([hidden]) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  background: var(--primary) !important;
+  background-image: none !important;
+  color: var(--primary-foreground) !important;
+  font-family: inherit !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+body[data-page="range"] .panel button:hover:not(:disabled),
+body[data-page="programming"] .programming-card button:hover:not(:disabled):not(.key-library-button):not(.media-icon-button):not(.mouse-key-button):not(.programming-icon-option):not(.programming-slot),
+body[data-page="programming"] .programming-off-card button:hover:not(:disabled),
+body[data-page="calibration"] .calibration-panel button:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 90%, transparent) !important;
+  transform: none !important;
+  filter: none !important;
+}
+/* Outline (secondary) variant. */
+body[data-page="range"] .panel button.secondary,
+body[data-page="programming"] .programming-card button.secondary:not(.key-library-button):not(.media-icon-button):not(.mouse-key-button):not(.programming-icon-option):not(.programming-slot),
+body[data-page="programming"] .programming-off-card button.secondary,
+body[data-page="calibration"] .calibration-panel button.secondary {
+  background: var(--background) !important;
+  border-color: color-mix(in oklch, var(--foreground) 14%, transparent) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: 0 1px 2px oklch(0 0 0 / 20%) !important;
+}
+body[data-page="range"] .panel button.secondary:hover:not(:disabled),
+body[data-page="programming"] .programming-card button.secondary:hover:not(:disabled),
+body[data-page="calibration"] .calibration-panel button.secondary:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background)) !important;
+}
+body[data-page="range"] .panel button:disabled,
+body[data-page="programming"] .programming-card button:disabled,
+body[data-page="calibration"] .calibration-panel button:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+}
+/* Pressed segmented button on Key Range keeps its active fill. */
+body[data-page="range"] .mode-switch button[aria-pressed="true"] {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+
+/* =========================================================== key range ===== */
+
+/* Key Range reads as one column: profile switch above the board, selection
+   tools and the settings card below it. */
+
+/* Toolbar above the board: profile switch, selection tools, key legend.
+   Board, toolbar and card share one 1120px column, like the Lighting page. */
+body[data-page="range"] .range-toolbar,
+body[data-page="programming"] .range-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  flex-wrap: wrap !important;
+  width: 100%;
+  max-width: 1120px;
+  margin: 16px auto 12px !important;
+}
+body[data-page="range"] .range-toolbar .profiles,
+body[data-page="programming"] .range-toolbar .profiles {
+  margin: 0 !important;
+}
+body[data-page="range"] .range-toolbar .selection-bar {
+  margin: 0 !important;
+}
+body[data-page="range"] .range-toolbar .key-legend {
+  margin: 0 0 0 auto !important;
+  gap: 16px !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+}
+
+/* Profile switch (M1 / M2) reads as a segmented control. */
+body[data-page="range"] .profiles {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  margin: 0 0 12px !important;
+  align-self: flex-start;
+  background: var(--muted) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  box-shadow: none !important;
+}
+body[data-page="range"] .profiles button {
+  appearance: none !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  min-width: 44px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 0.55) !important;
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+body[data-page="range"] .profiles button.active,
+body[data-page="range"] .profiles button[aria-pressed="true"] {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  box-shadow: 0 1px 2px oklch(0 0 0 / 35%) !important;
+}
+
+/* Selection bar: outline buttons + a count badge, no instructional sentence. */
+body[data-page="range"] .selection-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin: 14px 0 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+body[data-page="range"] .selection-bar > p {
+  display: none !important;
+}
+body[data-page="range"] .selection-bar #selection-summary {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  margin-left: 2px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+body[data-page="range"] .selection-bar button[aria-pressed="true"] {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  border-color: color-mix(in oklch, var(--foreground) 20%, transparent) !important;
+}
+
+/* Board keeps the Keyboard card look shared with Lighting/Programming. */
+body[data-page="range"] #keyboard {
+  margin-bottom: 0 !important;
+}
+
+/* ============================================================ programming == */
+
+/* Two columns, as in the reference: the picker + editor on the left, the
+   configured-key list on the right. ID-scoped because ui.css targets
+   #programming-layout directly. */
+body[data-page="programming"] #programming-layout {
+  display: block !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+  margin-top: 16px !important;
+}
+body[data-page="programming"] #programming-layout > .programming-side {
+  display: none !important;
+}
+body[data-page="programming"] #programming-layout > .programming-workspace {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.85fr) !important;
+  gap: 16px !important;
+  align-items: start !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body[data-page="programming"] .programming-col {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  min-width: 0 !important;
+}
+
+/* ---- card shell (picker / editor / configured / overview) ---- */
+body[data-page="programming"] .programming-picker,
+body[data-page="programming"] .programming-editor,
+body[data-page="programming"] .programming-configured,
+body[data-page="programming"] .programming-overview > .programming-card {
+  background: var(--card) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 1.6) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  overflow: hidden;
+}
+/* Shared card header: title + optional trailing control, hairline under it. */
+body[data-page="programming"] .programming-card-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 14px var(--card-spacing) !important;
+  border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="programming"] .programming-card-head h3 {
+  margin: 0 !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: var(--card-foreground) !important;
+}
+
+/* ---- picker: a grid of option Items ---- */
+body[data-page="programming"] .programming-group-bar {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: min-content !important;
+  align-items: start !important;
+  gap: 10px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: var(--card-spacing) !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* Option = shadcn Item (outline variant): media tile, title, description.
+   data-state="on" is the selected option. */
+body[data-page="programming"] .programming-option {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 12px !important;
+  margin: 0 !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  border-radius: calc(var(--radius) * 1.1) !important;
+  background: var(--background) !important;
+  background-image: none !important;
+  color: var(--card-foreground) !important;
+  font: inherit !important;
+  text-align: left !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+body[data-page="programming"] .programming-option:hover:not([data-state="on"]) {
+  background: color-mix(in oklch, var(--foreground) 5%, var(--background)) !important;
+  border-color: color-mix(in oklch, var(--foreground) 20%, transparent) !important;
+}
+body[data-page="programming"] .programming-option[data-state="on"] {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary) !important;
+  background: color-mix(in oklch, var(--primary) 6%, var(--background)) !important;
+}
+body[data-page="programming"] .programming-option-media {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: none !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: calc(var(--radius) * 0.7) !important;
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+}
+body[data-page="programming"] .programming-option[data-state="on"] .programming-option-media {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+body[data-page="programming"] .programming-option-icon {
+  width: 18px !important;
+  height: 18px !important;
+}
+body[data-page="programming"] .programming-option-content {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+}
+body[data-page="programming"] .programming-option-title {
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+body[data-page="programming"] .programming-option-desc {
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+}
+
+/* ---- reset actions (inside Quick Settings) ---- */
+body[data-page="programming"] .programming-reset-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  padding: 4px var(--card-spacing) var(--card-spacing) !important;
+}
+body[data-page="programming"] .programming-reset-actions > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+body[data-page="programming"] .programming-reset-actions > p {
+  flex-basis: 100%;
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.5;
+}
+body[data-page="programming"] .programming-reset-actions > p:empty {
+  display: none !important;
+}
+
+/* The active group's editor body sits inside the editor card. */
+body[data-page="programming"] .programming-group-panels {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+body[data-page="programming"] .programming-group-panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+body[data-page="programming"] .programming-group-panel[hidden] {
+  display: none !important;
+}
+body[data-page="programming"] .programming-group-panel > .programming-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+body[data-page="programming"] .programming-group-panel > .programming-card + .programming-card {
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+
+/* programming-card is a <details>; the summary is the row header. */
+body[data-page="programming"] .programming-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+/* Inside the editor the card header already names the action, so the
+   <details> summary is hidden (and must beat the display rule below). */
+body[data-page="programming"] .programming-card > summary[hidden] {
+  display: none !important;
+}
+body[data-page="programming"] .programming-card > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 0 !important;
+  padding: 13px var(--card-spacing) !important;
+  border: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  list-style: none;
+}
+body[data-page="programming"] .programming-card > summary::-webkit-details-marker {
+  display: none;
+}
+body[data-page="programming"] .programming-card > summary:hover {
+  background: color-mix(in oklch, var(--foreground) 4%, transparent) !important;
+}
+body[data-page="programming"] .programming-card[open] > summary {
+  border-bottom-color: color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+/* Caret rotates between closed and open. */
+body[data-page="programming"] .programming-card > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 1.5px solid var(--muted-foreground);
+  border-bottom: 1.5px solid var(--muted-foreground);
+  transform: rotate(45deg);
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+body[data-page="programming"] .programming-card[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+/* A card nested inside the editor card (Modify inside Remap) must not repeat
+   the outer card's inset — that double margin pushed its fields' right edge
+   past the card. Zero its horizontal padding and give it its own rhythm. */
+body[data-page="programming"] .programming-card .programming-card {
+  padding: 0 !important;
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="programming"] .programming-card .programming-card > .controls,
+body[data-page="programming"] .programming-card .programming-card > .actions,
+body[data-page="programming"] .programming-card .programming-card > label,
+body[data-page="programming"] .programming-card .programming-card > p,
+body[data-page="programming"] .programming-card .programming-card > .programming-slot-grid,
+body[data-page="programming"] .programming-card .programming-card > .programming-preset-row,
+body[data-page="programming"] .programming-card .programming-card > .programming-mode-row,
+body[data-page="programming"] .programming-card .programming-card > .programming-icon-picker,
+body[data-page="programming"] .programming-card .programming-card > .programming-slot-hint {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Every direct child of the card body shares one left/right inset. */
+body[data-page="programming"] .programming-card > p,
+body[data-page="programming"] .programming-card > .controls,
+body[data-page="programming"] .programming-card > .actions,
+body[data-page="programming"] .programming-card > label,
+body[data-page="programming"] .programming-card > hr,
+body[data-page="programming"] .programming-card > .modify-editor,
+body[data-page="programming"] .programming-card > .programming-slot-grid,
+body[data-page="programming"] .programming-card > .programming-preset-row,
+body[data-page="programming"] .programming-card > .programming-mode-row,
+body[data-page="programming"] .programming-card > .programming-icon-picker,
+body[data-page="programming"] .programming-card > .programming-slot-hint {
+  margin-left: var(--card-spacing) !important;
+  margin-right: var(--card-spacing) !important;
+}
+body[data-page="programming"] .programming-card > p,
+body[data-page="programming"] .programming-card > .controls,
+body[data-page="programming"] .programming-card > .actions,
+body[data-page="programming"] .programming-card > label,
+body[data-page="programming"] .programming-card > .modify-editor,
+body[data-page="programming"] .programming-card > .programming-slot-grid,
+body[data-page="programming"] .programming-card > .programming-preset-row,
+body[data-page="programming"] .programming-card > .programming-mode-row,
+body[data-page="programming"] .programming-card > .programming-icon-picker {
+  margin-top: 14px !important;
+}
+body[data-page="programming"] .programming-card > .actions:last-child,
+body[data-page="programming"] .programming-card > p:last-child {
+  margin-bottom: var(--card-spacing) !important;
+}
+body[data-page="programming"] .programming-card > hr {
+  display: none !important;
+}
+body[data-page="programming"] .programming-card > p {
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.55;
+}
+
+/* Field grid + Input/Select inside programming cards. */
+body[data-page="programming"] .controls {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  margin-bottom: 0 !important;
+}
+/* When the field grid collapses to one visible field, span it full width so the
+   value doesn't sit in a half-empty two-column track. */
+body[data-page="programming"] .controls:not(:has(> label:not([hidden]) ~ label:not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body[data-page="programming"] .controls > label {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+body[data-page="programming"] .controls input:not([type="checkbox"]):not([type="radio"]),
+body[data-page="programming"] .controls select {
+  width: 100% !important;
+  height: 36px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  background: var(--background) !important;
+  border: 1px solid var(--input) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  color: var(--foreground) !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+body[data-page="programming"] .controls input:focus-visible,
+body[data-page="programming"] .controls select:focus-visible {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 2px var(--ring) !important;
+}
+body[data-page="programming"] .controls select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding-right: 32px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23909099' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 16px !important;
+}
+body[data-page="programming"] .controls input:disabled,
+body[data-page="programming"] .controls select:disabled {
+  opacity: 0.5 !important;
+}
+
+/* Actions row sits on the card footer band. */
+body[data-page="programming"] .programming-card > .actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-top: 16px !important;
+  padding: 12px var(--card-spacing) !important;
+  background: color-mix(in oklch, var(--muted) 55%, transparent) !important;
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="programming"] .programming-card > .actions > span {
+  margin-left: auto;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.4;
+}
+/* Auto-apply hides the Apply buttons; a band with nothing visible left would
+   otherwise leave an empty strip. Content the app shows still keeps the band. */
+body[data-page="programming"] .programming-card > .actions:not(:has(button:not([hidden]))) {
+  display: none !important;
+}
+body[data-page="range"] .panel > .actions:not(:has(button:not([hidden]))) {
+  display: none !important;
+}
+body[data-page="calibration"] .calibration-panel > .calibration-run:not(:has(button:not([hidden]))) {
+  display: none !important;
+}
+
+/* `hidden` must beat the layout rules in this sheet (they set display on the
+   same elements with !important). Placed late so it wins the cascade. */
+body[data-page="programming"] .programming-card [hidden],
+body[data-page="programming"] .programming-card > [hidden],
+body[data-page="programming"] .programming-group-panel [hidden],
+body[data-page="programming"] .programming-editor [hidden] {
+  display: none !important;
+}
+
+/* A card can hold two sections (Remap + a sub-section share one card). The
+   first <h2> repeats the summary, so it stays hidden; a later one acts as a
+   section label — but only when the app shows it (never override [hidden]). */
+body[data-page="programming"] .programming-card > h2:first-of-type {
+  display: none !important;
+}
+body[data-page="programming"] .programming-card > h2:not(:first-of-type):not([hidden]) {
+  display: block !important;
+  margin: var(--card-spacing) var(--card-spacing) 0 !important;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+body[data-page="programming"] .programming-card > h2:not(:first-of-type) + p,
+body[data-page="programming"] .programming-card > h2:not(:first-of-type) + .controls {
+  margin-top: 12px !important;
+}
+
+/* Instructional paragraphs and generated previews inside cards are removed:
+   the controls and their short labels carry the meaning (project taste). Live
+   status spans (role=status / *-status) stay so device feedback is visible. */
+body[data-page="programming"] .programming-card > p:not([role="status"]):not([id$="-status"]),
+body[data-page="programming"] .programming-off-card > p,
+body[data-page="programming"] #remap-current,
+body[data-page="programming"] #modify-current,
+body[data-page="programming"] #pair-current,
+body[data-page="programming"] #hotkey-current {
+  display: none !important;
+}
+
+/* Empty hints and status lines collapse instead of leaving a stray gap. */
+body[data-page="programming"] .programming-slot-hint:empty,
+body[data-page="programming"] #dks-status:empty,
+body[data-page="programming"] #pair-status:empty,
+body[data-page="programming"] #remap-status:empty,
+body[data-page="programming"] #modify-status:empty,
+body[data-page="programming"] #media-status:empty,
+body[data-page="programming"] #hotkey-status:empty,
+body[data-page="programming"] .programming-card > p:empty {
+  display: none !important;
+}
+body[data-page="programming"] .programming-slot-hint:empty {
+  margin: 0 !important;
+}
+
+/* Assignment slots: dashed wells with a label and a value. */
+body[data-page="programming"] .programming-card .programming-slot-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+body[data-page="programming"] .programming-card .programming-slot {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  height: auto !important;
+  min-height: 58px !important;
+  padding: 10px 12px !important;
+  background: var(--background) !important;
+  border: 1px dashed color-mix(in oklch, var(--foreground) 22%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  color: var(--foreground) !important;
+  text-align: left !important;
+}
+body[data-page="programming"] .programming-slot > span {
+  color: var(--muted-foreground) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-page="programming"] .programming-slot > b {
+  color: var(--foreground) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+}
+body[data-page="programming"] .programming-slot.assigned {
+  border-style: solid !important;
+  border-color: color-mix(in oklch, var(--foreground) 20%, transparent) !important;
+}
+body[data-page="programming"] .programming-slot.picking {
+  border-color: var(--ring) !important;
+  box-shadow: 0 0 0 2px var(--ring) !important;
+}
+
+/* Preset / mode chip rows. Scoped through #programming-layout: ui-theme.css
+   paints every card button primary through a long :not() chain that otherwise
+   outranks these rules. */
+body[data-page="programming"] #programming-layout .programming-preset-row,
+body[data-page="programming"] #programming-layout .programming-mode-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: wrap !important;
+}
+body[data-page="programming"] #programming-layout .programming-preset-row > span {
+  margin-right: 4px;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+}
+body[data-page="programming"] #programming-layout .programming-preset-row button,
+body[data-page="programming"] #programming-layout .programming-mode-row button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 12px !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 14%, transparent) !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+body[data-page="programming"] #programming-layout .programming-preset-row button:hover:not(:disabled),
+body[data-page="programming"] #programming-layout .programming-mode-row button:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background)) !important;
+}
+body[data-page="programming"] #programming-layout .programming-mode-row button[aria-pressed="true"] {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* Icon picker: small square key-cap buttons. These are buttons too, so the
+   rule below must outrank the generic card-button fill. */
+body[data-page="programming"] .programming-icon-picker {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+body[data-page="programming"] .programming-icon-section h4::before {
+  display: none !important;
+}
+body[data-page="programming"] .programming-icon-section h4 {
+  margin: 0 0 8px !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+}
+body[data-page="programming"] .programming-icon-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)) !important;
+  gap: 6px !important;
+}
+body[data-page="programming"] .programming-icon-option,
+body[data-page="programming"] .programming-card .programming-icon-option {
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 6px !important;
+  border-radius: calc(var(--radius) * 0.6) !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  color: var(--card-foreground) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+body[data-page="programming"] .programming-card .programming-icon-option:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background)) !important;
+}
+body[data-page="programming"] .programming-card .programming-icon-option.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  box-shadow: none !important;
+}
+
+/* Side help card: header + steps as a plain list on a card surface. */
+body[data-page="programming"] .programming-help-card {
+  gap: 12px;
+}
+body[data-page="programming"] .programming-help-card small {
+  color: var(--muted-foreground) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+}
+body[data-page="programming"] .programming-help-card h3 {
+  margin: 2px 0 0 !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: var(--card-foreground) !important;
+}
+body[data-page="programming"] .programming-help-card p {
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.55;
+}
+body[data-page="programming"] .programming-help-step {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+}
+body[data-page="programming"] .programming-help-step b {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: none;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+}
+/* Card padding for the off card (its content are direct children). Inside the
+   Remap card it is a labelled section, separated by a hairline. */
+body[data-page="programming"] .programming-off-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 var(--card-spacing) var(--card-spacing) !important;
+  margin-top: var(--card-spacing) !important;
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  padding-top: var(--card-spacing) !important;
+}
+/* The Off / Enable card is the editor body, so it must not paint a second
+   card surface inside the editor card. */
+body[data-page="programming"] .programming-group-panel .programming-off-card,
+body[data-page="programming"] .programming-card .programming-off-card {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+}
+body[data-page="programming"] .programming-off-card h3 {
+  margin: 0 !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground) !important;
+}
+body[data-page="programming"] .programming-off-card > p {
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.55;
+}
+/* Requirement: drop the instructional sentence; the toggle label says enough. */
+body[data-page="programming"] .programming-off-card > p:first-of-type {
+  display: none !important;
+}
+body[data-page="programming"] .programming-off-card label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+}
+/* Stacked buttons must keep their intrinsic width, not stretch to the row. */
+body[data-page="programming"] .programming-off-card > button,
+body[data-page="programming"] .programming-off-card > .actions > button,
+body[data-page="programming"] .programming-card > .actions > button,
+body[data-page="programming"] .preset-panel > .actions > button {
+  align-self: flex-start;
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+body[data-page="programming"] .programming-off-card > button {
+  align-self: flex-start;
+}
+body[data-page="programming"] .programming-off-card .actions {
+  display: flex !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+/* Hide the legacy "Key enabled states unavailable" status line (taste: no
+   verbose status/empty-state copy). */
+body[data-page="programming"] #key-state-summary {
+  display: none !important;
+}
+
+/* Quick presets and Off / Enable: one plain card each, flat inside. */
+body[data-page="programming"] .programming-overview .programming-card {
+  background: var(--card) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 1.6) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  overflow: hidden;
+}
+
+/* Quick presets card: its nested panel is a plain region, not a second card. */
+body[data-page="programming"] .programming-card > .preset-panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 var(--card-spacing) var(--card-spacing) !important;
+  margin: 0 !important;
+}
+body[data-page="programming"] .programming-card > .preset-panel > small,
+body[data-page="programming"] .programming-card > .preset-panel > h2,
+body[data-page="programming"] .programming-card > .preset-panel > hr {
+  display: none !important;
+}
+body[data-page="programming"] .preset-panel > .actions {
+  display: flex !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin-top: 4px !important;
+}
+/* Empty preview/status lines collapse instead of adding stray gaps. */
+body[data-page="programming"] #preset-preview:empty,
+body[data-page="programming"] #preset-status:empty,
+body[data-page="programming"] #programming-reset-all-status:empty,
+body[data-page="programming"] #key-enabled-status:empty {
+  display: none !important;
+}
+body[data-page="programming"] .preset-panel > p {
+  margin: 0 0 12px !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.55;
+}
+
+/* ================================================================ home ===== */
+
+/* Home: board card, then one shortcuts card with a header and a quiet list.
+   The trailing explainer paragraph is dropped (taste: no instructional copy). */
+body[data-page="home"] .shortcut-panel {
+  padding: 0 !important;
+  overflow: hidden;
+}
+body[data-page="home"] .shortcut-panel .shortcut-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  margin: 0 !important;
+  padding: 14px var(--card-spacing) !important;
+  border-bottom: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-heading h3 {
+  margin: 0 !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+  color: var(--card-foreground) !important;
+}
+body[data-page="home"] .shortcut-panel .eyebrow {
+  display: none !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-heading > div:last-child:not(:first-child) {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: var(--muted) !important;
+  border: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap;
+}
+body[data-page="home"] .shortcut-panel .shortcut-heading > div:last-child:not(:first-child) span {
+  padding: 0 !important;
+  margin: 0 !important;
+  color: inherit !important;
+  font: inherit !important;
+  letter-spacing: 0 !important;
+}
+/* The board and the shortcuts card keep the same gap as the other pages. */
+body[data-page="home"] #keyboard {
+  margin-bottom: 16px !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 4px var(--card-spacing) var(--card-spacing) !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 9px 8px !important;
+  border-radius: calc(var(--radius) * 0.6) !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-item span {
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-item:hover {
+  background: color-mix(in oklch, var(--foreground) 5%, transparent) !important;
+}
+body[data-page="home"] .shortcut-panel .shortcut-item kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 24px;
+  padding: 0 7px;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 16%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.5) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+/* Keep the list's own scroll from adding a second surface. */
+body[data-page="home"] .shortcut-panel > p {
+  display: none !important;
+}
+
+/* ---- media action icon grid ---- */
+body[data-page="programming"] .media-icon-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+}
+body[data-page="programming"] .media-icon-option {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: auto !important;
+  min-height: 64px !important;
+  padding: 8px 4px !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.7) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+body[data-page="programming"] .media-icon-option svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: none;
+  stroke-width: 1.6;
+}
+body[data-page="programming"] .media-icon-option .media-icon-label {
+  font-family: var(--font-sans) !important;
+  font-size: 9px !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0 !important;
+  text-align: center;
+  color: var(--muted-foreground) !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-page="programming"] .media-icon-option:hover:not(.selected) {
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background)) !important;
+}
+body[data-page="programming"] .media-icon-option.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+body[data-page="programming"] .media-icon-option.selected .media-icon-label {
+  color: var(--primary-foreground) !important;
+  opacity: 0.8;
+}
+
+/* Quick Settings card in the right column is a plain card like the others. */
+body[data-page="programming"] .programming-overview > .programming-card {
+  background: var(--card) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 1.6) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+
+/* ========================================================= calibration ==== */
+
+/* ---- Remap character library (browser build) ------------------------------ */
+/* boot.css styles the library with hard-coded blues; this sheet loads last, so
+   the same anatomy is repainted on the shadcn tokens. */
+
+body[data-page="programming"] .programming-card > #remap-library-layout {
+  display: grid !important;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr) !important;
+  gap: 24px !important;
+  align-items: start !important;
+  margin-top: 16px !important;
+}
+body[data-page="programming"] .remap-library-side,
+body[data-page="programming"] #key-library {
+  min-width: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  max-height: none !important;
+}
+body[data-page="programming"] .remap-library-side {
+  padding-right: 20px !important;
+  border-right: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="programming"] .remap-library-side h3 {
+  margin: 0 0 12px !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em;
+}
+body[data-page="programming"] .remap-pair-preview {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  margin: 0 0 12px !important;
+}
+body[data-page="programming"] .remap-pair-key {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-height: 64px !important;
+  padding: 10px !important;
+  background: var(--background) !important;
+  border: 1px dashed color-mix(in oklch, var(--foreground) 22%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+}
+body[data-page="programming"] .remap-pair-key.assigned {
+  border-style: solid !important;
+  border-color: color-mix(in oklch, var(--foreground) 20%, transparent) !important;
+}
+body[data-page="programming"] .remap-pair-key small {
+  color: var(--muted-foreground) !important;
+  font-size: 0.625rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+}
+body[data-page="programming"] .remap-pair-key b {
+  color: var(--foreground) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+}
+body[data-page="programming"] .remap-pair-arrow {
+  align-self: center !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.875rem !important;
+}
+body[data-page="programming"] #key-library-status {
+  margin: 8px 0 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.5;
+}
+body[data-page="programming"] #key-library-status:empty { display: none !important; }
+
+body[data-page="programming"] #key-library {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+body[data-page="programming"] .key-library-head { margin: 0 !important; }
+body[data-page="programming"] #key-search {
+  width: 100% !important;
+  height: 34px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  background: var(--background) !important;
+  border: 1px solid var(--input) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  color: var(--foreground) !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+body[data-page="programming"] #key-search:focus-visible {
+  border-color: transparent !important;
+  box-shadow: 0 0 0 2px var(--ring) !important;
+  outline: 0 !important;
+}
+body[data-page="programming"] #key-library-categories {
+  max-height: 320px !important;
+  overflow: auto !important;
+}
+body[data-page="programming"] .key-library-category {
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="programming"] .key-library-category:first-child {
+  border-top: 0 !important;
+}
+body[data-page="programming"] .key-library-category > summary {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 10px 2px !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+body[data-page="programming"] .key-library-category > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--muted-foreground);
+  border-bottom: 1.5px solid var(--muted-foreground);
+  transform: rotate(45deg);
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+body[data-page="programming"] .key-library-category[open] > summary::after {
+  transform: rotate(-135deg);
+}
+body[data-page="programming"] .key-library-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)) !important;
+  gap: 6px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 0 0 12px !important;
+}
+body[data-page="programming"] .key-library-button,
+body[data-page="programming"] .mouse-key-button {
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 4px !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.5) !important;
+  color: var(--card-foreground) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-page="programming"] .key-library-button:hover,
+body[data-page="programming"] .mouse-key-button:hover {
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background)) !important;
+  border-color: color-mix(in oklch, var(--foreground) 22%, transparent) !important;
+}
+body[data-page="programming"] .key-library-button.selected,
+body[data-page="programming"] .mouse-key-button.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+body[data-page="programming"] .mouse-key-library {
+  grid-template-columns: repeat(3, minmax(0, 72px)) !important;
+}
+body[data-page="programming"] .mouse-key-button {
+  height: 56px !important;
+  min-height: 56px !important;
+}
+
+/* Modify editor region inside the Remap card: flat, hairline separated. */
+body[data-page="programming"] .modify-editor {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+body[data-page="programming"] .modify-type-row { margin-bottom: 12px !important; }
+body[data-page="programming"] .modify-type-toggle { display: flex; gap: 8px !important; }
+
+/* HotKey toggle + interval read as a compact switch row. */
+body[data-page="programming"] .hotkey-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+}
+body[data-page="programming"] .hotkey-toggle input[type="checkbox"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  position: relative;
+  width: 36px !important;
+  height: 20px !important;
+  min-width: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--input) !important;
+  cursor: pointer;
+}
+body[data-page="programming"] .hotkey-toggle input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--card-foreground);
+  transition: transform 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+body[data-page="programming"] .hotkey-toggle input[type="checkbox"]:checked {
+  background: var(--primary) !important;
+}
+body[data-page="programming"] .hotkey-toggle input[type="checkbox"]:checked::before {
+  transform: translateX(16px);
+  background: var(--primary-foreground);
+}
+body[data-page="programming"] .hotkey-interval {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+}
+body[data-page="programming"] #modify-interval-value,
+body[data-page="programming"] #hotkey-interval-value {
+  color: var(--foreground) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600 !important;
+}
+
+/* ---- page-level reset card (browser build) -------------------------------- */
+body[data-page="programming"] .programming-reset-card {
+  padding: var(--card-spacing) !important;
+  background: var(--card) !important;
+  border: 0 !important;
+  border-radius: calc(var(--radius) * 1.6) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+}
+body[data-page="programming"] .programming-reset-card h3 {
+  margin: 0 0 12px !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500 !important;
+  color: var(--card-foreground) !important;
+}
+body[data-page="programming"] .programming-reset-card .actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+body[data-page="programming"] .programming-reset-card button { width: auto !important; }
+body[data-page="programming"] .programming-reset-card p {
+  margin: 8px 0 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+}
+
+/* Media icon picker (browser build). */
+body[data-page="programming"] #media-icon-picker {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)) !important;
+  gap: 8px !important;
+}
+body[data-page="programming"] .media-icon-button {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: auto !important;
+  min-height: 62px !important;
+  padding: 8px 5px !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  min-width: 0;
+}
+body[data-page="programming"] .media-icon-button:hover {
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background)) !important;
+}
+body[data-page="programming"] .media-icon-button.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+body[data-page="programming"] .media-icon-button small {
+  color: inherit;
+  font-size: 0.5625rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body[data-page="programming"] .media-icon-button > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 1rem;
+  line-height: 1;
+  flex: none;
+}
+body[data-page="programming"] .media-icon-button > span svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+
+/* The page already carries a "Calibration" heading, so the panel repeats it. */
+body[data-page="calibration"] .calibration-heading h2 {
+  display: none !important;
+}
+body[data-page="calibration"] .calibration-heading p {
+  margin: 0 !important;
+  color: var(--muted-foreground) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-page="calibration"] .calibration-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: none !important;
+}
+body[data-page="calibration"] .calibration-run {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+  margin: 0 !important;
+  padding: var(--card-spacing) var(--card-spacing) 0 !important;
+  border-top: 0 !important;
+}
+body[data-page="calibration"] .calibration-status,
+body[data-page="calibration"] .calibration-live {
+  margin: 12px var(--card-spacing) 0 !important;
+}
+body[data-page="calibration"] .calibration-status:empty {
+  display: none !important;
+}
+body[data-page="calibration"] .calibration-tally {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  margin: 12px var(--card-spacing) 0 !important;
+}
+body[data-page="calibration"] .calibration-tally-cell {
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+}
+body[data-page="calibration"] .calibration-details {
+  margin: 14px var(--card-spacing) var(--card-spacing) !important;
+  padding: 0 !important;
+  background: var(--background) !important;
+  border: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent) !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+}
+body[data-page="calibration"] .calibration-details > summary {
+  padding: 12px 14px !important;
+  color: var(--card-foreground) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+body[data-page="calibration"] .calibration-details-body {
+  padding: 0 14px 14px !important;
+}
+body[data-page="calibration"] .calibration-details-body p {
+  color: var(--muted-foreground) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.55;
+}
+/* Drop the five-state legend and the terse "Read 64 switches" hint (taste). */
+body[data-page="calibration"] .calibration-hint {
+  display: none !important;
+}

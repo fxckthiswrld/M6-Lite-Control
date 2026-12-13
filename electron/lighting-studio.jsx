@@ -1,8 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Check,
-  CircleAlert,
-  Info,
   LightbulbOff,
   ListChecks,
   LoaderCircle,
@@ -16,12 +14,12 @@ import { Button } from './components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from './components/ui/card';
 import { Input } from './components/ui/input';
 import { Label } from './components/ui/label';
-import { Separator } from './components/ui/separator';
 import { Slider } from './components/ui/slider';
 import { Switch } from './components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from './components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
+import { ColumnGap, Notice, StudioColumn, StudioStatus } from './studio-kit';
 import { cn } from './lib/utils';
 
 // Lighting Effect page, built from shadcn/ui components. It follows the
@@ -220,18 +218,6 @@ function useColorField(value, parse, onCommit) {
 
 /* -------------------------------------------------------------- primitives -- */
 
-function statusTone(text) {
-  if (!text) return 'idle';
-  if (
-    /error|failed|not connected|cannot|can't|unable|timed out|timeout|unavailable|did not|invalid|mismatch|blocked|unknown|in development|not supported|select one or more|enter a whole number|choose a speed/i.test(
-      text
-    )
-  )
-    return 'error';
-  if (/applied|verified|running|turned off|is on\b|read from keyboard/i.test(text)) return 'ok';
-  return 'info';
-}
-
 function EffectGlyph({ effect, pending }) {
   if (pending) return <LoaderCircle className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />;
   return (
@@ -282,41 +268,6 @@ function EffectTiles({ name, effects, value, pending, disabled, onSelect, showEq
         </ToggleGroupItem>
       )}
     </ToggleGroup>
-  );
-}
-
-function StudioColumn({ title, actions, className, children }) {
-  return (
-    <div className={cn('flex min-w-0 flex-col gap-4 px-4 py-5 min-[1100px]:px-5', className)}>
-      <div className="flex min-h-5 items-center justify-between gap-3">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">{title}</span>
-        {actions}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-// A divider that follows the studio grid: vertical while the columns sit side
-// by side, horizontal once they stack.
-function ColumnGap({ at }) {
-  return (
-    <div className="contents">
-      <Separator
-        orientation="vertical"
-        className={cn('hidden', at === 'wide' ? 'min-[1100px]:block' : 'min-[760px]:block')}
-      />
-      <Separator className={cn('col-span-full', at === 'wide' ? 'min-[1100px]:hidden' : 'min-[760px]:hidden')} />
-    </div>
-  );
-}
-
-function Notice({ children }) {
-  return (
-    <p className="flex items-start gap-2 rounded-lg bg-background/50 px-3 py-2 text-xs leading-5 text-muted-foreground">
-      <Info className="mt-px h-3.5 w-3.5 flex-none" aria-hidden="true" />
-      <span>{children}</span>
-    </p>
   );
 }
 
@@ -943,26 +894,6 @@ function SingleLightPanel({ model, busy, connected, actions }) {
 }
 
 /* ------------------------------------------------------------------- studio -- */
-
-function StudioStatus({ busy, status }) {
-  const tone = busy ? 'busy' : statusTone(status);
-  return (
-    <div role="status" aria-live="polite" className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted-foreground">
-      {tone === 'busy' && <LoaderCircle className="h-3.5 w-3.5 flex-none animate-spin" aria-hidden="true" />}
-      {tone === 'ok' && <Check className="h-3.5 w-3.5 flex-none text-foreground" aria-hidden="true" />}
-      {tone === 'error' && <CircleAlert className="h-3.5 w-3.5 flex-none text-foreground" aria-hidden="true" />}
-      {tone === 'info' && <Info className="h-3.5 w-3.5 flex-none" aria-hidden="true" />}
-      <span
-        className={cn(
-          'truncate',
-          tone === 'error' && 'text-foreground underline decoration-foreground/40 underline-offset-4'
-        )}
-      >
-        {busy ? 'Writing to the keyboard…' : status}
-      </span>
-    </div>
-  );
-}
 
 function LightingStudio({ model, tab, onTabChange, actions }) {
   const layer = model[tab] || model.back;

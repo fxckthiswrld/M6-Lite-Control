@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Lighting studio — shadcn/ui on Tailwind
+   Lighting and Key Range studios — shadcn/ui on Tailwind
    Source for ui.studio.css. build-ui.cjs compiles this file without cascade
    layers and index.html loads the result after ui-theme.css, so the shadcn
    utilities outrank the element rules in style.css / ui.css (button, h3, …)
@@ -18,6 +18,75 @@
    keeps every rule at element specificity: later than the legacy element rules,
    weaker than any utility class. .studio-portal marks content Radix renders
    at the end of <body>, outside the studio container. */
+
+/* ---------------------------------------------------- key range layout ----- */
+/* The Key Range studio (range-studio.jsx) renders into three mounts that
+   ui-bridge.js places around the board: the profile row above it, the
+   selection tools beside it and the settings card under it. They share the
+   width of the board row, so the page reads as one column. */
+#range-top[hidden],
+#range-rail[hidden],
+#range-studio[hidden] {
+  display: none !important;
+}
+
+body[data-page="range"] #range-top,
+body[data-page="range"] #range-board,
+body[data-page="range"] #range-studio {
+  width: 100%;
+  max-width: 1312px; /* 1120px board, 16px gap, 176px tools */
+  margin-left: auto;
+  margin-right: auto;
+}
+body[data-page="range"] #range-top {
+  margin-bottom: 12px;
+}
+body[data-page="range"] #range-board {
+  margin-bottom: 16px;
+}
+body[data-page="range"] #range-board #keyboard {
+  margin: 0 !important;
+}
+body[data-page="range"] #range-studio {
+  margin-bottom: 28px;
+}
+body[data-page="range"] #range-rail:not([hidden]) {
+  margin-bottom: 12px;
+}
+
+/* A wide window holds the selection tools beside the board; below that they
+   stack above it. range-studio.jsx turns them into a column at this width. */
+@media (min-width: 1440px) {
+  body[data-page="range"] #range-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 176px;
+    gap: 16px;
+  }
+  /* The tools come first in the DOM, so that they read before the board;
+     the wide track is still the board's. */
+  body[data-page="range"] #range-board #keyboard {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body[data-page="range"] #range-rail:not([hidden]) {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+}
+
+/* -------------------------------------------------- programming layout ----- */
+/* The Programming studio (programming-studio.jsx) renders under the board and
+   shares the 1120px column of the board and of the other pages. */
+#programming-studio[hidden] {
+  display: none !important;
+}
+
+body[data-page="programming"] #programming-studio {
+  width: 100%;
+  max-width: 1120px;
+  margin: 16px auto 28px;
+}
 
 :where(#lighting-studio, .studio-portal) :is(*, ::before, ::after) {
   border-width: 0;
