@@ -1339,8 +1339,9 @@ body[data-page="home"] .shortcut-panel .shortcut-item span {
   color: var(--muted-foreground) !important;
   font-size: 0.8125rem !important;
 }
+/* The shortcuts are a reference list, not controls: nothing lights up under the pointer. */
 body[data-page="home"] .shortcut-panel .shortcut-item:hover {
-  background: color-mix(in oklch, var(--foreground) 5%, transparent) !important;
+  background: transparent !important;
 }
 body[data-page="home"] .shortcut-panel .shortcut-item kbd {
   display: inline-flex;

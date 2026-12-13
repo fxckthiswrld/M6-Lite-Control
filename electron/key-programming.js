@@ -82,9 +82,14 @@ function encodeFullModRestore(key,layer,allSteps) {
   const inactive=encodeModRestore({...key,record},layer,allSteps);
   return [inactive,original];
 }
+// A keyboard target is a cell of the key table (six rows of 21, the function
+// row first); a switch of this board at (r, c) is the cell (r + 1, c).
+// Checked on the keyboard: the device stores bytes 10 and 11 as the row and
+// column of the target, in record bytes 9 and 10, for this command as well as
+// for encodeModify.
 function encodeStandardRemap(key,layer,allSteps,target){
   if(!key||!Number.isInteger(key.row)||!Number.isInteger(key.col))throw new Error('Source key required');
-  if(!target||!Number.isInteger(target.row)||!Number.isInteger(target.col)||target.row<0||target.row>4||target.col<0||target.col>13)throw new RangeError('Invalid remap target');
+  if(!target||!Number.isInteger(target.row)||!Number.isInteger(target.col)||target.row<0||target.row>5||target.col<0||target.col>20)throw new RangeError('Invalid remap target');
   if(![0,1].includes(layer)||!Number.isInteger(allSteps)||allSteps<0||allSteps>65535)throw new RangeError('Invalid programming profile');
   const b=Buffer.alloc(20);b.set([8,3,1,layer]);b.writeUInt16LE(allSteps,4);b[6]=key.row;b[7]=key.col;b[8]=((key.locked||0)<<4);b[10]=target.row;b[11]=target.col;return b;
 }
@@ -93,7 +98,7 @@ function encodeModify(key,layer,allSteps,modify){
   if(![0,1].includes(layer)||!Number.isInteger(allSteps)||allSteps<0||allSteps>65535)throw new Error('Invalid programming profile');
   if(!modify||![0,1].includes(modify.type))throw new Error('Modify type must be keyboard or mouse');
   const b=header(key,layer,allSteps,0);b[9]=modify.type;
-  if(modify.type===0){byte(modify.row,'target row',4);byte(modify.col,'target column',13);b[10]=modify.row;b[11]=modify.col;}
+  if(modify.type===0){byte(modify.row,'target row',5);byte(modify.col,'target column',20);b[10]=modify.row;b[11]=modify.col;}
   else {byte(modify.button,'mouse button');if(!Number.isInteger(modify.wheel)||modify.wheel<-128||modify.wheel>127)throw new RangeError('Invalid mouse wheel');if(!Number.isInteger(modify.x)||modify.x<-32768||modify.x>32767||!Number.isInteger(modify.y)||modify.y<-32768||modify.y>32767)throw new RangeError('Invalid mouse movement');b[10]=modify.button;b.writeInt16LE(modify.x,11);b.writeInt16LE(modify.y,13);b.writeInt8(modify.wheel,15);}
   byte(modify.mode??0,'modify mode');byte(modify.interval??0,'modify interval',65535);
   b[16]=modify.mode??0;b.writeUInt16LE(modify.interval??0,17);
@@ -154,7 +159,8 @@ function encodeDks(key,layer,allSteps,dks) {
 function encodeKeyEnabled(key,layer,allSteps,enabled){
   if(typeof enabled!=='boolean'||![0,1].includes(key?.locked))throw new Error('Invalid key enabled state');
   const next={...key,locked:enabled?0:1};
-  if(key.mode===0)return encodeStandardRemap(next,layer,allSteps,key.snap);
+  // A Standard key keeps the assignment it stores: its keyboard or mouse target.
+  if(key.mode===0)return encodeModify(next,layer,allSteps,{type:key.modify.type,row:key.modify.row,col:key.modify.col,button:key.modify.button,x:key.modify.x,y:key.modify.y,wheel:key.modify.wheel,mode:key.modify.mode,interval:key.modify.interval});
   if(key.mode===2)return encodeMedia(next,layer,allSteps,key.media.index,key.media.data);
   if(key.mode===3)return encodeLayer(next,layer,allSteps,key.layer.layer);
   if(key.mode===4)return encodeDks(next,layer,allSteps,key.record.subarray(52,64));

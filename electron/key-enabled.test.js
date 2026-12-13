@@ -31,3 +31,11 @@ for(const layer of [0,1])for(const mode of [2,3,4,5,6])for(const fail of [false,
  else{assert.equal(a.setKeyEnabled({layer,id:'2:1',enabled:false}).keys[29].locked,1);a.setKeyEnabled({layer,id:'2:1',enabled:true});assert.deepEqual(raw,original);}
  assert.equal(sends,2);
 });
+
+test('Key enabled keeps the target a Standard key is remapped to',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'m6-lock-remap-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const a=new HeAdapter(dir),raw=Buffer.alloc(4776),offset=8+29*68;raw[offset+9]=0;raw[offset+10]=2;const packets=[];
+ a.transaction=fn=>fn({withLayer:(_,l,action)=>action(),readInit:()=>Buffer.from(raw),send:command=>{packets.push(Buffer.from(command));raw[offset+1]=command[8]>>4;}});
+ assert.equal(a.setKeyEnabled({layer:0,id:'2:1',enabled:false}).keys[29].locked,1);
+ assert.deepEqual([...packets[0].subarray(8,12)],[16,0,0,2]);
+});

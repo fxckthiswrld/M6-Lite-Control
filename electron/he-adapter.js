@@ -353,21 +353,30 @@ class HeAdapter {
   }
   setRemap({layer,source,target}) {
     if(![0,1].includes(layer))throw new Error('Select M1 or M2');
-    const from=layout.find(k=>k.id===source),to=layout.find(k=>k.id===target);
+    // A target is a cell of the key table ("key:row:col") or, as before, a
+    // switch of this board, whose cell is one row below the function keys.
+    const from=layout.find(k=>k.id===source);
+    const cell=typeof target==='string'&&target.startsWith('key:')?target.split(':').slice(1).map(Number):null;
+    const physical=cell?null:layout.find(k=>k.id===target);
+    const to=cell?{row:cell[0],col:cell[1]}:physical?{row:physical.row+1,col:physical.col}:null;
     if(!from||!to||source===target)throw new Error('Select different source and target keys');
+    if(!Number.isInteger(to.row)||!Number.isInteger(to.col)||to.row<0||to.row>5||to.col<0||to.col>20)throw new RangeError('Invalid remap target');
     return this.transaction(device=>device.withLayer('programming',layer,()=>{
       const kind=layer===0?2:4,raw=device.readInit(kind),before=parseProgrammingProfile(raw),index=from.row*COLS+from.col,key=before.keys[index];
       if(key.mode!==0)throw new Error('Source must use Standard mode before remapping');
-      const expected=Buffer.from(raw),offset=8+index*68;expected[offset]=0;expected[offset+1]=key.locked;expected[offset+64]=to.row;expected[offset+65]=to.col;
+      // Checked on the keyboard: the command writes the keyboard target of the
+      // key, record bytes 8 to 10, and leaves the repeat fields as they were.
+      const expected=Buffer.from(raw),offset=8+index*68;expected[offset+8]=0;expected[offset+9]=to.row;expected[offset+10]=to.col;
       const backup=path.join(this.backupDir,`${Date.now()}-M${layer+1}-remap.bin`);fs.mkdirSync(this.backupDir,{recursive:true});fs.writeFileSync(backup,raw,{flag:'wx'});
       try{
-        device.send(encodeStandardRemap(key,layer,before.allSteps,{row:to.row,col:to.col}));
+        device.send(encodeModify(key,layer,before.allSteps,{type:0,row:to.row,col:to.col,button:0,x:0,y:0,wheel:0,mode:key.modify.mode,interval:key.modify.interval}));
         const after=device.readInit(kind);
         if(!after.subarray(0,PROFILE_SIZE).equals(expected.subarray(0,PROFILE_SIZE))){fs.writeFileSync(backup+'.actual',after);throw new Error('Remap full-profile readback mismatch');}
         return {verified:true,layer,source,target,backup,keys:parseProgrammingProfile(after).keys.map(({record,...x})=>x)};
       }catch(error){
         try{
-          device.send(encodeStandardRemap(key,layer,before.allSteps,key.snap));
+          // Both the keyboard and the mouse branch go back, whichever was active.
+          for(const command of encodeFullModRestore(key,layer,before.allSteps))device.send(command);
           if(!device.readInit(kind).subarray(0,PROFILE_SIZE).equals(raw.subarray(0,PROFILE_SIZE)))throw new Error('Restoration readback mismatch');
         }catch(restoreError){throw new Error(`${error.message}. Restoration failed: ${restoreError.message}. Backup: ${backup}`);}
         throw new Error(`${error.message}. Original remap restored. Backup: ${backup}`);

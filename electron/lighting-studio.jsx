@@ -5,7 +5,6 @@ import {
   ListChecks,
   LoaderCircle,
   MousePointerClick,
-  RefreshCw,
   Unplug,
   X
 } from 'lucide-react';
@@ -18,7 +17,6 @@ import { Slider } from './components/ui/slider';
 import { Switch } from './components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from './components/ui/toggle-group';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
 import { ColumnGap, Notice, StudioColumn, StudioStatus } from './studio-kit';
 import { cn } from './lib/utils';
 
@@ -904,84 +902,67 @@ function LightingStudio({ model, tab, onTabChange, actions }) {
   const shared = { busy: model.busy, connected: model.connected, actions };
 
   return (
-    <TooltipProvider delayDuration={400}>
-      <Tabs value={tab} onValueChange={onTabChange}>
-        <Card className="overflow-hidden rounded-2xl shadow-none">
-          <CardHeader className="flex-row items-center justify-between gap-4 space-y-0 border-b px-4 py-3">
-            <TabsList aria-label="Lighting layer" className="h-9 bg-background/60">
-              {LAYERS.map(([id, title]) => (
-                <TabsTrigger
-                  key={id}
-                  value={id}
-                  disabled={model.busy}
-                  className="rounded-lg px-3 text-[13px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
-                >
-                  {title}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <div className="flex items-center gap-3">
-              <Label htmlFor="studio-power" className="text-[13px] text-foreground">
-                {LAYERS.find(([id]) => id === tab)[1]}
-              </Label>
-              <Switch
-                id="studio-power"
-                size="sm"
-                checked={power}
-                disabled={!canPower}
-                onCheckedChange={on => {
-                  setPower(on);
-                  actions[tab].setPower(on);
-                }}
-              />
-              <span className="w-6 text-xs tabular-nums text-muted-foreground">{power ? 'On' : 'Off'}</span>
+    <Tabs value={tab} onValueChange={onTabChange}>
+      <Card className="overflow-hidden rounded-2xl shadow-none">
+        <CardHeader className="flex-row items-center justify-between gap-4 space-y-0 border-b px-4 py-3">
+          <TabsList aria-label="Lighting layer" className="h-9 bg-background/60">
+            {LAYERS.map(([id, title]) => (
+              <TabsTrigger
+                key={id}
+                value={id}
+                disabled={model.busy}
+                className="rounded-lg px-3 text-[13px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+              >
+                {title}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          <div className="flex items-center gap-3">
+            <Label htmlFor="studio-power" className="text-[13px] text-foreground">
+              {LAYERS.find(([id]) => id === tab)[1]}
+            </Label>
+            <Switch
+              id="studio-power"
+              size="sm"
+              checked={power}
+              disabled={!canPower}
+              onCheckedChange={on => {
+                setPower(on);
+                actions[tab].setPower(on);
+              }}
+            />
+            <span className="w-6 text-xs tabular-nums text-muted-foreground">{power ? 'On' : 'Off'}</span>
+          </div>
+        </CardHeader>
+        {!model.connected && (
+          <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-5 py-3 text-[13px]">
+            <Unplug className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
+            <span className="font-medium text-foreground">Keyboard not connected.</span>
+            <span className="text-muted-foreground">Lighting controls unlock when the device is read.</span>
+          </p>
+        )}
+        <CardContent className="p-0">
+          <TabsContent value="back" className="mt-0">
+            <div className={STUDIO_GRID}>
+              <BackLightPanel {...shared} model={model.back} />
             </div>
-          </CardHeader>
-          {!model.connected && (
-            <p role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-5 py-3 text-[13px]">
-              <Unplug className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
-              <span className="font-medium text-foreground">Keyboard not connected.</span>
-              <span className="text-muted-foreground">Lighting controls unlock when the device is read.</span>
-            </p>
-          )}
-          <CardContent className="p-0">
-            <TabsContent value="back" className="mt-0">
-              <div className={STUDIO_GRID}>
-                <BackLightPanel {...shared} model={model.back} />
-              </div>
-            </TabsContent>
-            <TabsContent value="under" className="mt-0">
-              <div className={STUDIO_GRID}>
-                <UnderLightPanel {...shared} model={model.under} />
-              </div>
-            </TabsContent>
-            <TabsContent value="single" className="mt-0">
-              <div className={STUDIO_GRID}>
-                <SingleLightPanel {...shared} model={model.single} />
-              </div>
-            </TabsContent>
-          </CardContent>
-          <CardFooter className="border-t px-4 py-2.5">
-            <StudioStatus busy={model.busy} status={layer.status} />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  aria-label="Read lighting from the keyboard"
-                  disabled={model.busy}
-                  onClick={actions.refresh}
-                >
-                  <RefreshCw />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top">Read lighting from the keyboard</TooltipContent>
-            </Tooltip>
-          </CardFooter>
-        </Card>
-      </Tabs>
-    </TooltipProvider>
+          </TabsContent>
+          <TabsContent value="under" className="mt-0">
+            <div className={STUDIO_GRID}>
+              <UnderLightPanel {...shared} model={model.under} />
+            </div>
+          </TabsContent>
+          <TabsContent value="single" className="mt-0">
+            <div className={STUDIO_GRID}>
+              <SingleLightPanel {...shared} model={model.single} />
+            </div>
+          </TabsContent>
+        </CardContent>
+        <CardFooter className="border-t px-4 py-2.5">
+          <StudioStatus busy={model.busy} status={layer.status} />
+        </CardFooter>
+      </Card>
+    </Tabs>
   );
 }
 

@@ -119,15 +119,18 @@ const MEDIA_ICONS = {
 /* ------------------------------------------------------------------- model -- */
 
 const keyOf = (model, id) => model.keys.find(key => key.id === id) || null;
-const nameOf = (model, id) => keyOf(model, id)?.label ?? String(id);
+// A keyboard target is a cell of the full-size key table, which the bridge lists.
+const targetOf = (model, id) => model.targets?.find(target => target.id === id) || null;
+const nameOf = (model, id) => keyOf(model, id)?.label ?? targetOf(model, id)?.name ?? String(id);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// The key a remapped key sends, or null when it sends itself.
+// The cell of the key table a remapped key sends, or null when it sends itself.
+// A switch of this board at (r, c) stores the cell (r + 1, c).
 function remapTarget(key) {
   const m = key?.modify;
   if (!m || m.type !== 0) return null;
   const [row, col] = key.id.split(':').map(Number);
-  return m.row === row + 1 && m.col === col ? null : `${m.row - 1}:${m.col}`;
+  return m.row === row + 1 && m.col === col ? null : `key:${m.row}:${m.col}`;
 }
 
 // The other key of an Instant Release pair.
@@ -560,6 +563,75 @@ function Editor({ title, text, select, set, status, busy, dirty, onCancel, onCon
 
 /* ---------------------------------------------------------------- remap ---- */
 
+// The cells of the full-size key table, split the way the picker shows them:
+// the printable characters first, then the function row, edit keys, navigation
+// and numpad. Each cell belongs to exactly one group.
+function targetGroups(model, query) {
+  const wanted = query.trim().toLowerCase();
+  const matches = target =>
+    !wanted ||
+    target.label.toLowerCase().includes(wanted) ||
+    target.name.toLowerCase().includes(wanted) ||
+    target.zone.includes(wanted);
+  const all = (model.targets ?? []).filter(matches);
+  const extended = all.filter(target => target.group === 'extended');
+  // The numpad keeps its shape: four columns, the empty cells as gaps.
+  const numpad = [];
+  for (let row = 1; row <= 5; row += 1) {
+    for (let col = 17; col <= 20; col += 1) {
+      numpad.push(all.find(target => target.row === row && target.col === col) ?? null);
+    }
+  }
+  return {
+    basic: all.filter(target => target.group === 'basic'),
+    functionRow: extended.filter(target => target.zone === 'function'),
+    edit: extended.filter(target => target.zone === 'main' || target.zone === 'bottom'),
+    navigation: extended.filter(target => target.zone === 'navigation'),
+    numpad,
+    numpadCount: numpad.filter(Boolean).length,
+    count: all.length
+  };
+}
+
+// One group of target cells. The side tag keeps the two Shifts and the two
+// Alts apart; the place of the cell is in its tooltip.
+function TargetGroup({ label, items, target, off, onPick, fixed }) {
+  if (!items.some(Boolean)) return null;
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <GroupLabel>{label}</GroupLabel>
+      <div
+        className={cn('grid gap-1', fixed ? 'grid-cols-4' : 'grid-cols-[repeat(auto-fill,minmax(42px,1fr))]')}
+        role="group"
+        aria-label={label}
+      >
+        {items.map((item, index) =>
+          item ? (
+            <KeyTile
+              key={item.id}
+              title={`${item.name} (${item.row + 1}:${item.col + 1})`}
+              on={target.kind === 'key' && target.id === item.id}
+              disabled={off}
+              onClick={() => onPick({ kind: 'key', id: item.id })}
+            >
+              {item.side ? (
+                <span className="flex flex-col items-center leading-none">
+                  <span className="mb-0.5 text-[9px] font-normal opacity-70">{item.side}</span>
+                  {item.label}
+                </span>
+              ) : (
+                item.label
+              )}
+            </KeyTile>
+          ) : (
+            <span key={`gap-${index}`} aria-hidden="true" />
+          )
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RemapEditor({ model, actions, onClose }) {
   const live = model.ready && !model.busy;
   const [source, setSource] = useState(model.anchor);
@@ -569,14 +641,16 @@ function RemapEditor({ model, actions, onClose }) {
   const key = keyOf(model, source);
   const current = currentRemap(key);
   const blocked = key && key.mode !== 0 ? `${key.label} uses ${MODE[key.mode]}. Remap needs a Standard key.` : '';
-  const self = target.kind === 'key' && target.id === source;
+  const [sourceRow, sourceCol] = source.split(':').map(Number);
+  const self = target.kind === 'key' && target.id === `key:${sourceRow + 1}:${sourceCol}`;
   const dirty = !!key && !blocked && !self && !same(target, current) && (target.kind !== 'mouse' || !!target.action);
   const status = useKeyStatus(model.status.remap, source);
 
-  // The first press on the board names the key, the next one what it sends.
+  // The first press on the board names the key, the next one the cell it sends.
   useBoardPick(id => {
     if (active !== 'source') {
-      setTarget({ kind: 'key', id });
+      const cell = keyOf(model, id)?.cell;
+      if (cell) setTarget({ kind: 'key', id: cell });
       return;
     }
     setSource(id);
@@ -584,7 +658,7 @@ function RemapEditor({ model, actions, onClose }) {
     setActive('target');
   });
 
-  const tiles = useMemo(() => keyTiles(model, query), [model, query]);
+  const groups = useMemo(() => targetGroups(model, query), [model, query]);
   const wanted = query.trim().toLowerCase();
   const mice = MOUSE_ACTIONS.slice(0, 3).filter(([, label]) => !wanted || label.toLowerCase().includes(wanted));
   const choose = next => {
@@ -592,6 +666,7 @@ function RemapEditor({ model, actions, onClose }) {
     setActive('target');
   };
   const off = !live || !!blocked;
+  const noMatch = groups.count === 0 && mice.length === 0;
 
   return (
     <Editor
@@ -651,27 +726,18 @@ function RemapEditor({ model, actions, onClose }) {
               onClick={() => choose({ kind: 'standard' })}
             />
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1" role="group" aria-label="Keys">
-            {tiles.map(tile => (
-              <KeyTile
-                key={tile.id}
-                title={tile.title}
-                on={target.kind === 'key' && target.id === tile.id}
-                disabled={off || tile.id === source}
-                onClick={() => choose({ kind: 'key', id: tile.id })}
-              >
-                {tile.side ? (
-                  <span className="flex flex-col items-center leading-none">
-                    <span className="mb-0.5 text-[9px] font-normal text-muted-foreground">{tile.side}</span>
-                    {tile.label}
-                  </span>
-                ) : (
-                  tile.label
-                )}
-              </KeyTile>
-            ))}
-            {!tiles.length && <p className="col-span-full py-2 text-center text-xs text-muted-foreground">No key matches.</p>}
-          </div>
+          <TargetGroup label="Basic characters" items={groups.basic} target={target} off={off} onPick={choose} />
+          {!!(groups.functionRow.length || groups.edit.length || groups.navigation.length || groups.numpadCount) && (
+            <div className="flex flex-col gap-2">
+              <GroupLabel>Extended characters</GroupLabel>
+              <div className="grid gap-x-3 gap-y-2 min-[900px]:grid-cols-2">
+                <TargetGroup label="Function row" items={groups.functionRow} target={target} off={off} onPick={choose} />
+                <TargetGroup label="Edit keys" items={groups.edit} target={target} off={off} onPick={choose} />
+                <TargetGroup label="Navigation" items={groups.navigation} target={target} off={off} onPick={choose} />
+                <TargetGroup label="Numpad" items={groups.numpad} target={target} off={off} onPick={choose} fixed />
+              </div>
+            </div>
+          )}
           {mice.length > 0 && (
             <div className="flex items-center gap-3">
               <GroupLabel>Mouse</GroupLabel>
@@ -690,6 +756,7 @@ function RemapEditor({ model, actions, onClose }) {
               </div>
             </div>
           )}
+          {noMatch && <p className="py-2 text-center text-xs text-muted-foreground">No key matches.</p>}
           {self && <Notice>A key cannot replace itself. Choose another key.</Notice>}
         </>
       }

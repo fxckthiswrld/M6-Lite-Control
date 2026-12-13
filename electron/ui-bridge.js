@@ -184,7 +184,7 @@ function programmingResetAll(){
  }).catch(error=>{if(status)status.textContent=error.message;})
   .finally(()=>setBusy(false));
 }
-function programmingKeyLabel(id){return profile?.layout.find(key=>key.id===id)?.label||id;}
+function programmingKeyLabel(id){if(typeof id==='string'&&id.startsWith('key:'))return keyTargets.find(target=>target.id===id)?.label||id;return profile?.layout.find(key=>key.id===id)?.label||id;}
 function syncProgrammingSlots(){
  const source=$('dks-source')?.value,target=$('dks-target')?.value;
  if($('dks-source-box')){$('dks-source-box').textContent=source?programmingKeyLabel(source):'Assign';$('dks-source-box').parentElement.classList.toggle('assigned',!!source);}
@@ -545,7 +545,6 @@ const setChecked=(id,checked)=>{const input=$(id);input.checked=!!checked;input.
 const syncBackMode=()=>{if(lightingState?.canSwitch)$('lighting-mode').value=String(lightingState.mode);};
 const syncUnderMode=()=>{if(underLightReady)$('underlight-mode').value=String(underLightState.mode);};
 const lightingActions={
- refresh:()=>{if(!busy&&!$('lighting-read').disabled)$('lighting-read').click();},
  discard:()=>discardLightingDraft(),
  preview:hex=>{lightingPreview=/^#[0-9a-f]{6}$/i.test(hex||'')?hex.toUpperCase():null;window.dispatchEvent(new CustomEvent('m6-preview'));},
  back:{
@@ -630,6 +629,57 @@ const rangeActions={
 // the layout above, stay in the DOM as the model and are never shown.
 const programmingStudio=document.createElement('div');programmingStudio.id='programming-studio';programmingStudio.className='studio-portal';programmingStudio.hidden=true;
 programmingLayout.before(programmingStudio);
+// The keys a switch can be remapped to, as the original software lists them
+// (QC64.KeyList.KEY_CHAR_LIST: six rows of 21 cells, the function row first).
+// A cell is its short label, "" where the table has no key, or "N" plus the
+// key for the numpad. A switch of this board at (r, c) is the cell (r + 1, c).
+// Checked on the keyboard: a target goes out as the row and the column of this
+// table.
+const KEY_TABLE=[
+ ['`~','','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','Prt','Slk','Pause','','','',''],
+ ['Esc','1','2','3','4','5','6','7','8','9','0','-','=','Back','Ins','Home','PgUp','Num','N/','N*','N-'],
+ ['Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\','Del','End','PgDn','N7','N8','N9','N+'],
+ ['Caps','A','S','D','F','G','H','J','K','L',';',"'",'','Enter','←','↓','→','N4','N5','N6',''],
+ ['Shift','Z','X','C','V','B','N','M',',','.','/','Shift','↑','Del','','','','N1','N2','N3','NEnt'],
+ ['Ctrl','Win','Alt','','','','Space','','','Alt','FN','←','↓','→','','','','N0','','N.','']
+];
+const KEY_NAMES={Esc:'Escape','`~':'Grave / tilde',Back:'Backspace',Ins:'Insert',PgUp:'Page up',PgDn:'Page down',Num:'Num lock',Del:'Delete',Caps:'Caps lock',Prt:'Print screen',Slk:'Scroll lock','←':'Left arrow','→':'Right arrow','↑':'Up arrow','↓':'Down arrow'};
+// The part of the full-size keyboard a cell sits in. Two cells share a label
+// (the arrow cluster and the arrows of the bottom row), so the place is part
+// of what names a target.
+function keyZone(row,col){
+ if(row===0)return 'function';
+ if(col>=17)return 'numpad';
+ if(row===5)return 'bottom';
+ if(col>=14)return 'navigation';
+ return 'main';
+}
+function keyName(cell,col,zone){
+ if(zone==='numpad'&&cell==='NEnt')return 'Numpad enter';
+ if(zone==='numpad'&&cell==='Num')return 'Num lock';
+ if(zone==='numpad')return `Numpad ${cell.slice(1)}`;
+ if(cell==='Shift'||cell==='Alt')return `${col<5?'Left':'Right'} ${cell.toLowerCase()}`;
+ if(cell==='Ctrl'||cell==='Win')return `Left ${cell.toLowerCase()}`;
+ return KEY_NAMES[cell]??cell;
+}
+// Every cell of the table in reading order, as the Remap editor lists them.
+// Basic characters are the printable keys of the main block; everything else
+// is an extended key, with the numpad in its own group.
+const keyTargets=[];
+KEY_TABLE.forEach((cells,row)=>{
+ if(cells.length!==21)throw new Error(`Key table row ${row} has ${cells.length} cells`);
+ cells.forEach((cell,col)=>{
+  if(!cell)return;
+  const zone=keyZone(row,col),numpad=zone==='numpad';
+  const label=cell==='`~'?'`':numpad?(cell==='Num'?'Num':cell.slice(1)):cell;
+  const group=cell==='`~'||(zone==='main'&&label.length===1&&/[A-Z0-9`~!@#$%^&*()_+\-=\[\]{}\\|;:'",.<>\/?]/i.test(label))?'basic':'extended';
+  const side=cell==='Shift'||cell==='Alt'?(col<5?'L':'R'):'';
+  keyTargets.push({id:`key:${row}:${col}`,row,col,label,name:keyName(cell,col,zone),zone,group,side});
+ });
+});
+// The options of the legacy target select: it is hidden, but the Modify
+// handler still reads the target from it.
+function keyTargetOptions(){return keyTargets.map(target=>`<option value="${target.id}">${target.name}</option>`).join('');}
 // Every device message of the page, with the time it arrived. The studio shows
 // a message for the key that was selected then and for no other.
 const PROG_STATUS={
@@ -656,7 +706,7 @@ function programmingSnapshot(){
   const key=programming?programming.keys.find(k=>k.row===physical.row&&k.col===physical.col):null;
   const he=profile.keys.find(k=>k.row===physical.row&&k.col===physical.col);
   const m=key?.modify,d=key?.dks;
-  return {id:physical.id,label:physical.label||'Space',mode:key?key.mode:null,locked:key?key.locked===1:null,
+  return {id:physical.id,label:physical.label||'Space',cell:KEY_TABLE[physical.row+1]?.[physical.col]?`key:${physical.row+1}:${physical.col}`:null,mode:key?key.mode:null,locked:key?key.locked===1:null,
    modify:key?{type:m?.type??0,row:m?.row??0,col:m?.col??0,button:m?.button??0,mode:m?.mode??0,interval:m?.interval??0}:null,
    media:key?.media??null,layer:key?.layer?.layer??null,
    dks:key?.dks?{type:d.type,row:d.row,col:d.col,mouse:d.mouseAction??null,interval:d.interval??20}:null,
@@ -667,7 +717,7 @@ function programmingSnapshot(){
    travel:he?{rtOn:!!he.rtOn,trigger:he.trigger,release:he.release,fixedDown:he.fixedDown,fixedUp:he.fixedUp}:null};
  });
  const status={};for(const name of Object.keys(PROG_STATUS))status[name]=latestProgStatus(name);
- return {busy,ready:!!(profile&&programming),layer,anchor:selectedId,selected:[...selectedIds],keys,mediaActions:window.keyboard?.mediaActions||[],status};
+ return {busy,ready:!!(profile&&programming),layer,anchor:selectedId,selected:[...selectedIds],keys,targets:keyTargets,mediaActions:window.keyboard?.mediaActions||[],status};
 }
 // A legacy handler reads its controls when its button is pressed, so an action
 // only fills those controls and presses the button. No change event is sent:
@@ -679,8 +729,9 @@ const press=id=>{const el=$(id);if(el&&!el.disabled)el.click();};
 // handlers check busy and programming themselves, so enable and press.
 const pressForce=id=>{const el=$(id);if(el&&!busy&&programming){el.disabled=false;el.click();}};
 const progActions={
- remapKey:(source,target)=>{if(busy)return;put('remap-source',source);put('remap-target',target);updateRemapState();press('remap-apply');},
- remapMouse:(source,button)=>{if(busy)return;put('remap-source',source);put('modify-source',source);put('remap-target',source);updateRemapState();updateModifyState();put('modify-type',1);for(const id of ['modify-button','modify-x','modify-y','modify-wheel','modify-mode','modify-interval'])put(id,0);put('modify-button',button);press('modify-apply');},
+ // The Modify handler with a keyboard target is the remap: it sends the cell of the key table and keeps the repeat fields the key stores.
+ remapKey:(source,target)=>{if(busy)return;put('remap-source',source);put('modify-source',source);put('remap-target',target);updateRemapState();updateModifyState();put('modify-type',0);for(const id of ['modify-button','modify-x','modify-y','modify-wheel'])put(id,0);press('modify-apply');},
+ remapMouse:(source,button)=>{if(busy)return;put('remap-source',source);put('modify-source',source);updateRemapState();updateModifyState();put('modify-type',1);for(const id of ['modify-button','modify-x','modify-y','modify-wheel','modify-mode','modify-interval'])put(id,0);put('modify-button',button);press('modify-apply');},
  layer:(source,target)=>{if(busy)return;put('layer-source',source);updateLayerState();put('layer-target',target);press('layer-apply');},
  layerStandard:source=>{if(busy)return;put('layer-source',source);updateLayerState();press('layer-standard');},
  media:(source,action)=>{if(busy)return;put('media-source',source);updateMediaState();put('media-action',action);press('media-apply');},
