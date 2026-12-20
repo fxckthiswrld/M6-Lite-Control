@@ -76,7 +76,7 @@ const STUDIO_GRID =
   'grid grid-cols-1 min-[760px]:grid-cols-[minmax(0,1.2fr)_1px_minmax(0,1fr)] min-[1100px]:grid-cols-[minmax(0,1.3fr)_1px_minmax(0,1fr)_1px_minmax(0,1.35fr)]';
 
 const TILE =
-  'studio-tile h-auto w-full min-w-0 flex-col gap-2 rounded-lg border-border bg-background/50 px-2 py-3 text-xs font-medium text-foreground hover:bg-accent hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
+  'studio-tile h-auto w-full min-w-0 flex-col gap-2 rounded-lg border-border bg-background/50 px-2 py-3 text-xs font-medium text-foreground transition-none hover:bg-accent hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
 
 /* ------------------------------------------------------------------- color -- */
 
@@ -911,7 +911,7 @@ function LightingStudio({ model, tab, onTabChange, actions }) {
                 key={id}
                 value={id}
                 disabled={model.busy}
-                className="rounded-lg px-3 text-[13px] data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+                className="rounded-lg px-3 text-[13px] transition-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
               >
                 {title}
               </TabsTrigger>

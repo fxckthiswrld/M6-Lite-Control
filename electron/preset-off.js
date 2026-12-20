@@ -20,9 +20,23 @@ function preparePresetOff(raw,layer){
       throw new Error('Custom DKS on WASD must be disabled in Programming');
     if(key.mode===5&&(![29,31].includes(index)||key.snap.row!==partner.row+1||key.snap.col!==partner.col||profile.keys[partners.get(index)].mode!==5))
       throw new Error('Custom Snap on WASD must be disabled in Programming');
-    if(key.mode!==5&&(key.snap.row!==key.row+1||key.snap.col!==key.col))throw new Error('Custom WASD remapping prevents preset Off');
-    const offset=8+index*68;expected[offset]=0;expected[offset+64]=key.row+1;expected[offset+65]=key.col;
-    const commands=[...encodeDksRestore(key,layer,profile.allSteps),encodePair(key,layer,profile.allSteps,5,key.snap),...encodeFullModRestore({...key,mode:0},layer,profile.allSteps)];
+    const offset=8+index*68;
+    // The native commands write the whole state of the key. A Standard key
+    // keeps the partner field of a disabled pair until then, which is also
+    // what the original panel leaves behind: not a custom assignment. Checked
+    // on the keyboard: Off and DKS point snap and cancel of all four keys at
+    // the key itself, whatever they held before.
+    expected[offset]=0;
+    for(const field of [64,66]){expected[offset+field]=key.row+1;expected[offset+field+1]=key.col;}
+    const commands=[...encodeDksRestore(key,layer,profile.allSteps)];
+    // Restore both partner fields this operation resets, even when a field
+    // was inactive: a pair write followed by the mode restore puts a stale
+    // field back (both shapes are verified on the keyboard). A field that is
+    // not a cell of the board cannot be written back by a pair command.
+    const putBack=(mode,cell)=>cell.row>=1&&cell.row<=5&&cell.col<=13?[encodePair(key,layer,profile.allSteps,mode,cell)]:[];
+    commands.push(...putBack(5,key.snap));
+    if(key.cancel.row!==key.row+1||key.cancel.col!==key.col)commands.push(...putBack(6,key.cancel));
+    commands.push(...encodeFullModRestore({...key,mode:0},layer,profile.allSteps));
     if(key.mode===4)commands.push(...encodeDksRestore(key,layer,profile.allSteps));
     if(key.mode===5)commands.push(encodePair(key,layer,profile.allSteps,5,key.snap));
     restore.push(...commands);
@@ -39,7 +53,13 @@ function prepareQuickPreset(raw,layer,preset){
   for(const index of preset==='snap'?[29,31]:indices){
     const key=profile.keys[index],partner=profile.keys[partners.get(index)],offset=8+index*68;
     expected[offset]=preset==='snap'?5:4;
-    if(preset==='snap'){expected[offset+64]=partner.row+1;expected[offset+65]=partner.col;}
+    if(preset==='snap'){
+      // The source-specific SNAP command names the partner and points the
+      // cancel field of its key at the key itself (checked on the keyboard);
+      // W and S are not part of these packets and stay as they are.
+      expected[offset+64]=partner.row+1;expected[offset+65]=partner.col;
+      expected[offset+66]=key.row+1;expected[offset+67]=key.col;
+    }
     else buildDksRecord(key.record.subarray(52,64),{row:partner.row+1,col:partner.col},20).copy(expected,offset+52);
   }
   plan.command[2]=preset==='snap'?11:9;
