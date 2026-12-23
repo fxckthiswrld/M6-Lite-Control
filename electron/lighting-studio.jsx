@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Check,
   LightbulbOff,
@@ -891,6 +891,103 @@ function SingleLightPanel({ model, busy, connected, actions }) {
   );
 }
 
+function LayerTabs({ value, onValueChange, disabled }) {
+  const listRef = useRef(null);
+  const triggers = useRef({});
+  const [box, setBox] = useState(null);
+
+  // The active layer is a real sliding pill: measure where the selected tab
+  // sits and let the thumb travel there. Its labels are a second, aria-hidden
+  // copy inside the thumb, so the dark label is clipped to the white pill and
+  // the muted label stays on the list. The pill never mixes its two colours.
+  const measure = useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const listRect = list.getBoundingClientRect();
+    const active = triggers.current[value];
+    if (!active) return;
+    const rect = active.getBoundingClientRect();
+    const widths = LAYERS.map(([id]) => {
+      const el = triggers.current[id];
+      return el ? el.getBoundingClientRect().width : 0;
+    });
+    const first = triggers.current[LAYERS[0][0]];
+    const originX = first ? first.getBoundingClientRect().left - listRect.left : 0;
+    const next = {
+      x: rect.left - listRect.left,
+      y: rect.top - listRect.top,
+      w: rect.width,
+      h: rect.height,
+      listW: listRect.width,
+      listH: listRect.height,
+      widths,
+      originX,
+    };
+    setBox(prev => {
+      if (prev && prev.x === next.x && prev.y === next.y && prev.w === next.w && prev.h === next.h &&
+          prev.listW === next.listW && prev.listH === next.listH && prev.originX === next.originX &&
+          prev.widths.every((w, i) => w === next.widths[i])) return prev;
+      return next;
+    });
+  }, [value]);
+
+  useLayoutEffect(() => {
+    let alive = true;
+    measure();
+    const list = listRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    Object.values(triggers.current).forEach(el => {
+      if (el) observer.observe(el);
+    });
+    window.addEventListener('resize', measure);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { if (alive) measure(); });
+    }
+    return () => {
+      alive = false;
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [measure]);
+
+  const style = box ? {
+    '--tab-x': `${box.x}px`,
+    '--tab-y': `${box.y}px`,
+    '--tab-w': `${box.w}px`,
+    '--tab-h': `${box.h}px`,
+    '--list-w': `${box.listW}px`,
+    '--list-h': `${box.listH}px`,
+    '--labels-x': `${box.originX}px`,
+  } : undefined;
+
+  return (
+    <TabsList ref={listRef} aria-label="Lighting layer" className="studio-layer-tabs h-9 bg-background/60" style={style}>
+      {box && (
+        <span className="studio-tab-thumb" aria-hidden="true">
+          <span className="studio-tab-thumb-labels">
+            {LAYERS.map(([id, title], i) => (
+              <span key={id} style={{ width: `${box.widths[i]}px` }}>{title}</span>
+            ))}
+          </span>
+        </span>
+      )}
+      {LAYERS.map(([id, title]) => (
+        <TabsTrigger
+          key={id}
+          value={id}
+          ref={el => { triggers.current[id] = el; }}
+          disabled={disabled}
+          className="studio-layer-tab rounded-lg px-3 text-[13px]"
+        >
+          {title}
+        </TabsTrigger>
+      ))}
+    </TabsList>
+  );
+}
+
 /* ------------------------------------------------------------------- studio -- */
 
 function LightingStudio({ model, tab, onTabChange, actions }) {
@@ -905,18 +1002,7 @@ function LightingStudio({ model, tab, onTabChange, actions }) {
     <Tabs value={tab} onValueChange={onTabChange}>
       <Card className="overflow-hidden rounded-2xl shadow-none">
         <CardHeader className="flex-row items-center justify-between gap-4 space-y-0 border-b px-4 py-3">
-          <TabsList aria-label="Lighting layer" className="h-9 bg-background/60">
-            {LAYERS.map(([id, title]) => (
-              <TabsTrigger
-                key={id}
-                value={id}
-                disabled={model.busy}
-                className="rounded-lg px-3 text-[13px] transition-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
-              >
-                {title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <LayerTabs value={tab} onValueChange={onTabChange} disabled={model.busy} />
           <div className="flex items-center gap-3">
             <Label htmlFor="studio-power" className="text-[13px] text-foreground">
               {LAYERS.find(([id]) => id === tab)[1]}

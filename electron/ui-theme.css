@@ -2154,7 +2154,18 @@ output:empty::after { content: "—"; color: var(--muted-foreground); }
 }
 
 /* Selection, caret and scrollbar */
-::selection { background: color-mix(in oklch, var(--foreground) 22%, transparent); color: var(--foreground); }
+/* The highlight is translucent and the selected text keeps the colour of its
+   surface: forcing the foreground colour turned a selected label on the white
+   (primary) buttons white on white. A button is pressed, not read, so its
+   label cannot be selected at all; a quick double-click then never flashes
+   the highlight. */
+::selection { background: color-mix(in oklch, var(--foreground) 22%, transparent); }
+button,
+[role='button'],
+summary {
+  -webkit-user-select: none;
+  user-select: none;
+}
 html { color-scheme: dark; scrollbar-color: var(--surface-4) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }

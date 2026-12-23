@@ -147,6 +147,70 @@ body[data-page="programming"] #programming-studio {
   appearance: textfield;
 }
 
+/* ---------------------------------------------------- layer tab motion --- */
+/* The selected layer is a white pill that slides from the old tab to the new
+   one over 200 ms (ease-out, as ui-ux-pro-max recommends for micro
+   interactions). Inside the pill sits an aria-hidden copy of the labels,
+   clipped by the pill's own bounds, so the dark label only exists on white.
+
+   Fading the label colour from muted to dark while fading the background from
+   white to dark makes the two colours meet half way and the label disappears
+   on that frame; a second click can leave the colour transition behind so the
+   label stays dark on the dark list. Here the pill is opaque and clipped: on
+   every frame and after any interruption a pixel is either dark text on the
+   white pill or muted text on the dark list. Labels cannot be selected either
+   (ui-theme.css). */
+
+.studio-layer-tabs {
+  position: relative;
+}
+.studio-layer-tab {
+  position: relative;
+  z-index: 1;
+  color: var(--muted-foreground) !important;
+  background-color: transparent !important;
+  transition: none !important;
+}
+.studio-tab-thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tab-w);
+  height: var(--tab-h);
+  transform: translate(var(--tab-x), var(--tab-y));
+  border-radius: 0.5rem;
+  background-color: var(--primary);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  transition:
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    width 200ms cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform, width;
+}
+.studio-tab-thumb-labels {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--list-w);
+  height: var(--list-h);
+  display: flex;
+  transform: translate(calc(var(--labels-x) - var(--tab-x)), calc(-1 * var(--tab-y)));
+  color: var(--primary-foreground);
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform;
+}
+.studio-tab-thumb-labels > span {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 /* ------------------------------------------------------ effect glyphs ----- */
 /* Five bars stand for the LEDs of the keyboard. Each effect gets its own
    motion so the tiles explain the effect without a paragraph. The motion runs
@@ -277,5 +341,9 @@ body[data-page="programming"] #programming-studio {
 @media (prefers-reduced-motion: reduce) {
   .effect-glyph i {
     animation: none !important;
+  }
+  .studio-tab-thumb,
+  .studio-tab-thumb-labels {
+    transition: none !important;
   }
 }
