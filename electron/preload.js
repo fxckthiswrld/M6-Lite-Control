@@ -1,4 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('m6Language', {
+  get: () => ipcRenderer.invoke('app:get-language'),
+  set: language => ipcRenderer.invoke('app:set-language', language)
+});
 contextBridge.exposeInMainWorld('keyboard', {
   saveToDeviceMemory: () => ipcRenderer.invoke('keyboard:save-memory'),
   returnToStandard: request => ipcRenderer.invoke('keyboard:return-standard', request),

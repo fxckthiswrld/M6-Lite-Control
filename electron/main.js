@@ -10,9 +10,15 @@ const state = require('./device-state');
 const hardware = require('./hardware');
 const { M6UPTransport } = require('./transport');
 const { HeAdapter } = require('./he-adapter');
+const { UiPreference } = require('./ui-preference');
+const { strings } = require('./ui-strings');
+// The interface language lives in the main process so that the tray speaks
+// it from the first moment; the renderer asks for it and reports a change.
+const uiPreference = new UiPreference(app.getPath('userData'), app.getLocale());
+let language = uiPreference.language();
 const heAdapter = new HeAdapter(path.join(app.getPath('userData'), 'device-backups'));
 const transport = new M6UPTransport(heAdapter);
-let eqHost=null,usbOperations=0,deviceSettingsBusy=false;
+let eqHost=null,usbOperations=0,deviceSettingsBusy=false,background=null;
 async function usbOrError(action, fallback, {exclusive=false}={}) {
   if(deviceSettingsBusy||(exclusive&&usbOperations>0))return {ok:false,error:'Wait for the current device operation to finish.'};
   if(eqHost?.active())return {ok:false,error:"Select another Back Light effect to stop EQ before editing device settings."};
@@ -38,8 +44,8 @@ async function usbWrite(action, fallback, options) {
 function createWindow() {
   Menu.setApplicationMenu(null);
   const win = new BrowserWindow({ title: 'M6 Lite Control', icon: path.join(__dirname, 'logo256.ico'), autoHideMenuBar: true, show: false, width: 1280, height: 820, backgroundColor: '#080b11', webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
-  require('./background-lifecycle').installBackground({app,Tray,Menu,nativeImage,dialog},win);
-  eqHost=require('./eq-host').installEqHost({ipcMain,desktopCapturer,app,dialog},win,heAdapter,path.join(app.getPath('userData'),'device-backups'),()=>usbOperations>0);
+  background=require('./background-lifecycle').installBackground({app,Tray,Menu,nativeImage,dialog},win,{language:()=>language});
+  eqHost=require('./eq-host').installEqHost({ipcMain,desktopCapturer,app,dialog},win,heAdapter,path.join(app.getPath('userData'),'device-backups'),()=>usbOperations>0,()=>language);
   win.on('page-title-updated',(event)=>{event.preventDefault();win.setTitle('M6 Lite Control');});
   win.setTitle('M6 Lite Control');
   win.loadFile(path.join(__dirname, 'index.html'));
@@ -74,14 +80,14 @@ ipcMain.handle('keyboard:calibrate-selected-keys', async (_event, ids) => usbOrE
 ipcMain.handle('keyboard:read-profile', async (_event, layer) => usbOrError(() => heAdapter.readProfile(layer), null));
 ipcMain.handle('keyboard:export-he', async (event,layer)=>usbOrError(async()=>{
   if(![0,1].includes(layer))throw new Error('Select M1 or M2');
-  const selected=await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender),{title:'Export HE profile',defaultPath:`M6-Lite-HE-M${layer+1}.json`,filters:[{name:'HE profile JSON',extensions:['json']}]});
+  const selected=await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender),{title:strings(language).exportProfile,defaultPath:`M6-Lite-HE-M${layer+1}.json`,filters:[{name:strings(language).profileFilter,extensions:['json']}]});
   if(selected.canceled)return {canceled:true};
   const document=heAdapter.exportHeProfile(layer);
   fs.writeFileSync(selected.filePath,JSON.stringify(document,null,2)+'\n','utf8');return {path:selected.filePath};
 },null));
 ipcMain.handle('keyboard:import-he', async (event,layer)=>usbOrError(async()=>{
   if(![0,1].includes(layer))throw new Error('Select M1 or M2');
-  const selected=await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender),{title:`Import HE into M${layer+1}`,properties:['openFile'],filters:[{name:'HE profile JSON',extensions:['json']}]});
+  const selected=await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender),{title:strings(language).importProfile(layer),properties:['openFile'],filters:[{name:strings(language).profileFilter,extensions:['json']}]});
   if(selected.canceled)return {canceled:true};
   const file=selected.filePaths[0];if(fs.statSync(file).size>128*1024)throw new Error('HE profile file is too large');
   const document=JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
@@ -115,6 +121,12 @@ ipcMain.handle('hardware:devices', async () => hardware.list());
 ipcMain.handle('hardware:connect', async (_event, kind) => (eqHost?.active()?Promise.reject(new Error('Stop EQ before reconnecting')):hardware.connect(kind)));
 ipcMain.handle('hardware:status', async () => hardware.status());
 ipcMain.handle('hardware:read-status', async () => hardware.readStatus());
+ipcMain.handle('app:get-language', async () => language);
+ipcMain.handle('app:set-language', async (_event, next) => {
+  language = uiPreference.setLanguage(next);
+  if(background)background.setLanguage(language);
+  return language;
+});
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 

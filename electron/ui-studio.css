@@ -183,9 +183,7 @@ body[data-page="programming"] #programming-studio {
   overflow: hidden;
   pointer-events: none;
   z-index: 2;
-  transition:
-    transform 200ms cubic-bezier(0.2, 0, 0, 1),
-    width 200ms cubic-bezier(0.2, 0, 0, 1);
+  transition: none;
   will-change: transform, width;
 }
 .studio-tab-thumb-labels {
@@ -197,8 +195,19 @@ body[data-page="programming"] #programming-studio {
   display: flex;
   transform: translate(calc(var(--labels-x) - var(--tab-x)), calc(-1 * var(--tab-y)));
   color: var(--primary-foreground);
-  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  transition: none;
   will-change: transform;
+}
+/* The pill may travel once it has been placed on the open page. Without the
+   flag it is put in place at once: when the page opens and when the labels
+   change with the language. */
+.studio-layer-tabs[data-ready] .studio-tab-thumb {
+  transition:
+    transform 200ms cubic-bezier(0.2, 0, 0, 1),
+    width 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.studio-layer-tabs[data-ready] .studio-tab-thumb-labels {
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 .studio-tab-thumb-labels > span {
   flex: none;

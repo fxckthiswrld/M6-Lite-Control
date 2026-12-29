@@ -1965,6 +1965,7 @@ output:empty::after { content: "—"; color: var(--muted-foreground); }
   color: var(--muted-foreground);
   opacity: 0.7;
 }
+html[lang="ru"] .tester-log:empty::before { content: "Клавиши ещё не нажимались."; }
 .tester-log-row { white-space: pre; }
 .tester-log-row:first-child { color: var(--foreground); }
 

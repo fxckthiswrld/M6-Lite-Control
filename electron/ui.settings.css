@@ -363,6 +363,10 @@
   margin-top: auto !important;
   padding-top: 12px;
 }
+/* "Задержка" is longer than "Delay" and must not run into the slider. */
+html[lang="ru"] #settings-panel .device-option[data-setting="autoLightOff"] .device-setting-range {
+  grid-template-columns: 4.5rem minmax(0, 1fr) 3rem !important;
+}
 #settings-panel .device-setting-range output {
   text-align: right;
   color: var(--card-foreground) !important;
@@ -526,6 +530,26 @@
 #settings-footer .device-maintenance button[style*="display: none"],
 #settings-footer .device-maintenance button[style*="display:none"] {
   display: none !important;
+}
+
+/* ---------------------------------------------------- Interface language --- */
+/* The two options sit as one segmented control: the chosen language is the
+   white pill, the other one an outline button. */
+#settings-footer .interface-language { margin-bottom: 16px; }
+#settings-footer .interface-language-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+#settings-footer .interface-language-switch button + button {
+  margin-left: -1px !important;
+}
+#settings-footer .interface-language-switch button[data-state="on"],
+#settings-footer .interface-language-switch button[data-state="on"]:hover:not(:disabled) {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  z-index: 1;
 }
 
 /* ------------------------------------------------------------ reset modal -- */

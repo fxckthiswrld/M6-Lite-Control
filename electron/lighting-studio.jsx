@@ -792,7 +792,7 @@ function SingleLightPanel({ model, busy, connected, actions }) {
         <div className="flex min-h-16 flex-wrap content-start gap-1.5 rounded-lg bg-background/50 px-3 py-2.5">
           {model.keys.length ? (
             model.keys.map(key => (
-              <Badge key={key.id} variant="outline" className="font-mono text-[11px] font-semibold">
+              <Badge key={key.id} variant="outline" translate="no" className="font-mono text-[11px] font-semibold">
                 {key.label}
               </Badge>
             ))
@@ -895,6 +895,14 @@ function LayerTabs({ value, onValueChange, disabled }) {
   const listRef = useRef(null);
   const triggers = useRef({});
   const [box, setBox] = useState(null);
+  // The pill travels only when the user picks another tab. It appears in
+  // place when the page opens: the studio is measured while it is hidden and
+  // would otherwise grow out of nothing, and it snaps when the labels change
+  // width with the language. `ready` lets the transition start once the pill
+  // has been placed without one.
+  const [ready, setReady] = useState(false);
+  const shown = useRef(false);
+  const i18n = window.M6I18N;
 
   // The active layer is a real sliding pill: measure where the selected tab
   // sits and let the thumb travel there. Its labels are a second, aria-hidden
@@ -904,8 +912,17 @@ function LayerTabs({ value, onValueChange, disabled }) {
     const list = listRef.current;
     if (!list) return;
     const listRect = list.getBoundingClientRect();
+    // Not on screen: nothing to place, and the last placement is kept.
+    if (listRect.width === 0) {
+      shown.current = false;
+      return;
+    }
     const active = triggers.current[value];
     if (!active) return;
+    if (!shown.current) {
+      shown.current = true;
+      setReady(false);
+    }
     const rect = active.getBoundingClientRect();
     const widths = LAYERS.map(([id]) => {
       const el = triggers.current[id];
@@ -952,6 +969,23 @@ function LayerTabs({ value, onValueChange, disabled }) {
     };
   }, [measure]);
 
+  // New labels are wider or narrower: place the pill again before it may move.
+  useEffect(() => {
+    if (!i18n) return undefined;
+    return i18n.onChange(() => {
+      shown.current = false;
+      setReady(false);
+      measure();
+    });
+  }, [i18n, measure]);
+
+  // The placement is painted first; the transition is switched on after it.
+  useEffect(() => {
+    if (ready || !box) return undefined;
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, [ready, box]);
+
   const style = box ? {
     '--tab-x': `${box.x}px`,
     '--tab-y': `${box.y}px`,
@@ -963,7 +997,7 @@ function LayerTabs({ value, onValueChange, disabled }) {
   } : undefined;
 
   return (
-    <TabsList ref={listRef} aria-label="Lighting layer" className="studio-layer-tabs h-9 bg-background/60" style={style}>
+    <TabsList ref={listRef} aria-label="Lighting layer" data-ready={ready ? 'true' : undefined} className="studio-layer-tabs h-9 bg-background/60" style={style}>
       {box && (
         <span className="studio-tab-thumb" aria-hidden="true">
           <span className="studio-tab-thumb-labels">

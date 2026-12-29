@@ -20,6 +20,15 @@ function checkPackage(directory) {
   for (const entry of ['main.js', 'preload.js', 'renderer.js']) {
     visit(path.resolve(directory, entry));
   }
+  // The page loads its scripts and stylesheets by name.
+  const page = path.resolve(directory, 'index.html');
+  if (fs.existsSync(page)) {
+    for (const match of fs.readFileSync(page, 'utf8').matchAll(/<(?:script src|link[^>]*href)="([^"#:]+)"/g)) {
+      const file = path.resolve(directory, match[1]);
+      if (!fs.existsSync(file)) throw new Error('Missing file of index.html: ' + match[1]);
+      seen.add(file);
+    }
+  }
   return seen.size;
 }
 module.exports = {checkPackage};

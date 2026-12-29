@@ -4,7 +4,7 @@
 
 Windows Electron control software for the MMStudio M6 Lite+ Hall Effect keyboard.
 
-The application provides an English Wootility-style interface for Hall Effect setup, keyboard programming, lighting and device settings. It communicates with the keyboard through its USB HID configuration interface.
+The application provides an English or Russian Wootility-style interface for Hall Effect setup, keyboard programming, lighting and device settings. The language is chosen in Settings, follows the system on the first start and is remembered. It communicates with the keyboard through its USB HID configuration interface.
 
 ## Included features
 
@@ -20,6 +20,7 @@ The application provides an English Wootility-style interface for Hall Effect se
 - Highlight, firmware Auto calibration, Auto light off (1–30 minutes) and Saturation R/G/B (64–255), each with an independent Apply action.
 - Calibration read timestamps, range-change counts and polling errors. Live values before Finish are not yet available; see [the hardware check](protocol/CALIBRATION_READOUT.md).
 - Keyboard tester and device memory save command.
+- English and Russian interface, switched in Settings and applied at once, tray menu included.
 
 ## Build locally
 

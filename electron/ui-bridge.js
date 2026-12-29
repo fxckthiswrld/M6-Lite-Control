@@ -1,6 +1,11 @@
 'use strict';
 // Adapt the existing verified controllers without duplicating USB state in React.
 const originalNavigation=[...document.querySelectorAll('aside .nav')];
+// The legacy form is the model behind the studios: ui-bridge.js groups it by
+// its headings, builds pickers from its option labels and mirrors its status
+// lines into the React views. The localisation (ui-i18n.js) therefore leaves
+// these panels in English and translates the views and the visible pages.
+for(const panel of [hePanel,advancedPanel,remapPanel,pendingPanel,lightingPanel,presetPanel])if(panel)panel.setAttribute('translate','no');
 document.querySelector('aside').id='legacy-navigation';
 const homePanel=document.createElement('section');homePanel.id='home-content';document.querySelector('main').append(homePanel);
 const selectedKeyCard=document.querySelector('.panel-head .selected-switch')?.parentElement;if(selectedKeyCard)selectedKeyCard.style.display='none';
@@ -805,7 +810,8 @@ $('keyboard').addEventListener('click',e=>{if(suppressClick){e.preventDefault();
 
 function hideLegacyRefresh(){
  const footer=document.getElementById('settings-footer');if(!footer)return;
- for(const button of footer.querySelectorAll('button'))if(/refresh/i.test(button.textContent||'')){button.hidden=true;button.style.display='none';}
+ // The word is matched in both languages, so the button stays hidden whichever is shown.
+ for(const button of footer.querySelectorAll('button'))if(/refresh|обнов/i.test(button.textContent||'')){button.hidden=true;button.style.display='none';}
  const note=[...footer.querySelectorAll('p')].find(node=>/refresh reads/i.test(node.textContent||''));
  const message='Reads and saves happen automatically when you open a page or change a setting.';
  if(note&&note.textContent!==message)note.textContent=message;

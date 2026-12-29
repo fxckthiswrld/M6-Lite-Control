@@ -328,6 +328,7 @@ function KeyCap({ role = 'Key', active, disabled, onActivate, children }) {
   const body = (
     <>
       <span
+        translate="no"
         className={cn(
           'flex h-12 w-12 items-center justify-center rounded-lg border text-sm font-semibold text-foreground transition-colors',
           active ? 'border-dashed border-primary bg-foreground/[0.09]' : 'border-border bg-foreground/[0.07]',
@@ -369,6 +370,7 @@ function KeyTile({ title, on, disabled, onClick, children }) {
       aria-pressed={on}
       disabled={disabled}
       onClick={onClick}
+      translate="no"
       className={cn(
         'flex h-8 min-w-0 items-center justify-center rounded-md border px-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-30',
         on
@@ -1131,7 +1133,7 @@ function ReleaseEditor({ model, actions, onClose }) {
             {travel.length === 0 && <p className="p-3 text-xs text-muted-foreground">Press two keys on the board.</p>}
             {travel.map(key => (
               <div key={key.id} className="flex items-center gap-3 px-3 py-2.5">
-                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-foreground/[0.08] text-xs font-semibold">{key.label}</span>
+                <span translate="no" className="flex h-8 w-8 flex-none items-center justify-center rounded-md bg-foreground/[0.08] text-xs font-semibold">{key.label}</span>
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                   {key.travel
                     ? `${key.travel.rtOn ? 'Rapid Trigger' : 'Mechanical'} · Trig ${(key.travel.rtOn ? key.travel.trigger : key.travel.fixedDown)?.toFixed?.(3)} mm · Release ${(
@@ -1267,7 +1269,7 @@ function EnabledEditor({ model, actions, onClose }) {
             </div>
             <Button variant="outline" size="sm" className="h-9 flex-none" disabled={!live || !key} onClick={reset}>
               <RotateCcw />
-              Reset {key?.label ?? 'key'}
+              {`Reset ${key?.label ?? 'key'}`}
             </Button>
           </div>
         </>
@@ -1329,7 +1331,7 @@ function Home({ model, actions, onOpen }) {
                     <span className="block truncate text-[13px] font-medium text-foreground">{title}</span>
                     <span className="block text-xs leading-4 text-muted-foreground">{text}</span>
                   </span>
-                  <span className={cn('max-w-[96px] truncate text-xs', state.on ? 'text-foreground' : 'text-muted-foreground')}>{state.text}</span>
+                  <span className={cn('max-w-[140px] truncate text-xs', state.on ? 'text-foreground' : 'text-muted-foreground')}>{state.text}</span>
                   <ChevronRight className="h-4 w-4 flex-none text-muted-foreground" aria-hidden="true" />
                 </button>
               );
@@ -1373,7 +1375,7 @@ function Home({ model, actions, onOpen }) {
             </p>
             <Button variant="outline" size="sm" className="mt-2 h-9" disabled={!live || !key} onClick={() => actions.resetKey(key.id)}>
               <RotateCcw />
-              Reset {key?.label ?? 'key'} to Standard
+              {`Reset ${key?.label ?? 'key'} to Standard`}
             </Button>
           </div>
         </section>
